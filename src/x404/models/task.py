@@ -1,9 +1,10 @@
 from decimal import Decimal
 from enum import StrEnum
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class TaskStatus(StrEnum):
@@ -59,4 +60,11 @@ class TaskEventResponse(BaseModel):
     task_id: UUID
     event_type: str
     payload: dict[str, Any]
-    created_at: str
+    created_at: datetime
+
+    @field_validator("created_at", mode="before")
+    @classmethod
+    def parse_created_at(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.replace("Z", "+00:00")
+        return value
