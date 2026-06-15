@@ -16,12 +16,19 @@ def build_graph():
     graph.add_node("fail", nodes.fail_node)
 
     graph.add_edge(START, "discover")
-    graph.add_edge("discover", "negotiate")
-    graph.add_edge("negotiate", "procure")
+    graph.add_conditional_edges("discover", nodes.route_after_discover, {
+        "negotiate": "negotiate",
+        "fail": "fail",
+    })
+    graph.add_conditional_edges("negotiate", nodes.route_after_negotiate, {
+        "procure": "procure",
+        "fail": "fail",
+    })
     graph.add_edge("procure", "execute")
     graph.add_edge("execute", "verify")
     graph.add_edge("verify", "settle")
     graph.add_edge("settle", END)
+    graph.add_edge("fail", END)
 
     return graph.compile()
 
