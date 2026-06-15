@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_service_role_key: str = ""
 
+    bazaar_search_url: str = (
+        "https://api.cdp.coinbase.com/platform/v2/x402/discovery/search"
+    )
+    bazaar_search_limit: int = 10
+
 
 @lru_cache
 def get_settings() -> Settings:
