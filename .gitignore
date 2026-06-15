@@ -6,6 +6,7 @@ venv/
 .env
 .env.*
 !.env.example
+.ENV
 
 # Markdown (README only in repo)
 *.md

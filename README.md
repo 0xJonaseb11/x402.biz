@@ -17,9 +17,10 @@ cp .env.example .env
 
 Set in `.env`:
 
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `APP_ENV` (`development` | `production`)
+- `SUPABASE_URL` (see `.env.example`)
+- `SUPABASE_SERVICE_ROLE_KEY` from Supabase Dashboard → Project Settings → API → `service_role` secret
+
+Project ref: `jctfgwrqcwlezgvqywug`
 
 Apply database schema:
 
