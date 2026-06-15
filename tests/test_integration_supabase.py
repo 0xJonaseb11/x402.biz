@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi.testclient import TestClient
 
 from x404.config import get_settings
+from x404.db.repositories.payments import PaymentRepository
 from x404.db.repositories.tasks import TaskRepository
 from x404.main import app
 from x404.models.discovery import ServiceCandidate
@@ -35,7 +36,7 @@ def test_repository_create_and_read():
 
 
 @requires_supabase
-def test_runner_persists_completed(monkeypatch):
+def test_runner_persists_completed(monkeypatch, mock_buyer):
     candidate = ServiceCandidate(
         service="Deep Research API",
         provider="Deep Research API",
@@ -59,12 +60,17 @@ def test_runner_persists_completed(monkeypatch):
     assert fetched is not None
     assert fetched["status"] == "completed"
     assert fetched["selected_provider"] is not None
-    assert fetched["quote"] is not None
+    assert fetched["payment_receipt"] is not None
+
+    payment = PaymentRepository().get_by_task(task_id)
+    assert payment is not None
+    assert payment["tx_signature"] == "tx123"
 
     events = repo.list_events(task_id)
     types = {e["event_type"] for e in events}
     assert "task.discovered" in types
     assert "task.provider_selected" in types
+    assert "task.payment_settled" in types
     assert "task.completed" in types
 
 
@@ -87,7 +93,7 @@ def test_runner_safe_marks_failed_on_error(monkeypatch):
 
 
 @requires_supabase
-def test_api_create_task_persists_and_completes(monkeypatch):
+def test_api_create_task_persists_and_completes(monkeypatch, mock_buyer):
     candidate = ServiceCandidate(
         service="Deep Research API",
         provider="Deep Research API",

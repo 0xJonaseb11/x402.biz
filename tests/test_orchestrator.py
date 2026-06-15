@@ -27,7 +27,7 @@ def mock_bazaar(monkeypatch):
     return bazaar
 
 
-def test_graph_reaches_completed(mock_bazaar):
+def test_graph_reaches_completed(mock_bazaar, mock_buyer):
     graph = build_graph()
     initial: TaskState = {
         "task_id": "00000000-0000-0000-0000-000000000001",
@@ -39,6 +39,8 @@ def test_graph_reaches_completed(mock_bazaar):
     result = graph.invoke(initial)
     assert result["status"] == "completed"
     assert result["selected_provider"] is not None
+    assert result["payment_receipt"] is not None
+    mock_buyer.pay_for_resource.assert_called_once()
 
 
 def test_verify_node_sets_report():
