@@ -1,0 +1,57 @@
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from x404.db.client import get_supabase
+
+
+class PaymentRepository:
+    def __init__(self) -> None:
+        self._db = get_supabase()
+
+    def create(
+        self,
+        task_id: UUID,
+        receipt: dict[str, Any],
+        quote: dict[str, Any] | None = None,
+        provider: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        amount = receipt.get("amount_usdc") or (quote or {}).get("price_usdc", "0")
+        row = {
+            "task_id": str(task_id),
+            "network": receipt.get("network") or (quote or {}).get("network", ""),
+            "scheme": receipt.get("scheme") or (quote or {}).get("scheme", "exact"),
+            "amount_usdc": str(amount),
+            "asset": (provider or {}).get("asset"),
+            "pay_to": (provider or {}).get("pay_to"),
+            "settlement_response": receipt.get("settlement"),
+            "tx_signature": receipt.get("tx_signature"),
+            "status": "settled" if receipt.get("success") else "failed",
+        }
+        result = self._db.table("payments").insert(row).execute()
+        payment = result.data[0]
+
+        tx = receipt.get("tx_signature")
+        if tx:
+            self._db.table("transactions").insert(
+                {
+                    "payment_id": payment["id"],
+                    "network": row["network"],
+                    "tx_signature": tx,
+                    "metadata": {"source": "x402_buyer"},
+                }
+            ).execute()
+
+        return payment
+
+    def get_by_task(self, task_id: UUID) -> dict[str, Any] | None:
+        result = (
+            self._db.table("payments")
+            .select("*")
+            .eq("task_id", str(task_id))
+            .order("created_at", desc=True)
+            .limit(1)
+            .maybe_single()
+            .execute()
+        )
+        return result.data
