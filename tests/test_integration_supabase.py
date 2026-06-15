@@ -1,11 +1,14 @@
 import pytest
 from decimal import Decimal
+from unittest.mock import MagicMock
 from uuid import UUID
+
 from fastapi.testclient import TestClient
 
 from x404.config import get_settings
 from x404.db.repositories.tasks import TaskRepository
 from x404.main import app
+from x404.models.discovery import ServiceCandidate
 from x404.orchestrator.runner import TaskRunner
 
 pytestmark = pytest.mark.integration
@@ -32,7 +35,20 @@ def test_repository_create_and_read():
 
 
 @requires_supabase
-def test_runner_persists_completed():
+def test_runner_persists_completed(monkeypatch):
+    candidate = ServiceCandidate(
+        service="Deep Research API",
+        provider="Deep Research API",
+        url="https://example.com/deep-research",
+        price_usdc=Decimal("0.005"),
+        network="solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64",
+        reputation_score=80.0,
+        rank_score=0.9,
+    )
+    bazaar = MagicMock()
+    bazaar.search.return_value = [candidate]
+    monkeypatch.setattr("x404.orchestrator.nodes.get_bazaar", lambda: bazaar)
+
     repo = TaskRepository()
     row = repo.create("integration runner test", Decimal("3"), [])
     task_id = UUID(row["id"])
@@ -42,11 +58,13 @@ def test_runner_persists_completed():
     fetched = repo.get(task_id)
     assert fetched is not None
     assert fetched["status"] == "completed"
-    assert fetched["verification_report"] is not None
+    assert fetched["selected_provider"] is not None
+    assert fetched["quote"] is not None
 
     events = repo.list_events(task_id)
     types = {e["event_type"] for e in events}
-    assert "task.orchestrator_started" in types
+    assert "task.discovered" in types
+    assert "task.provider_selected" in types
     assert "task.completed" in types
 
 
@@ -69,7 +87,20 @@ def test_runner_safe_marks_failed_on_error(monkeypatch):
 
 
 @requires_supabase
-def test_api_create_task_persists_and_completes():
+def test_api_create_task_persists_and_completes(monkeypatch):
+    candidate = ServiceCandidate(
+        service="Deep Research API",
+        provider="Deep Research API",
+        url="https://example.com/deep-research",
+        price_usdc=Decimal("0.005"),
+        network="solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64",
+        reputation_score=80.0,
+        rank_score=0.9,
+    )
+    bazaar = MagicMock()
+    bazaar.search.return_value = [candidate]
+    monkeypatch.setattr("x404.orchestrator.nodes.get_bazaar", lambda: bazaar)
+
     client = TestClient(app)
     response = client.post(
         "/v1/tasks",
@@ -82,10 +113,13 @@ def test_api_create_task_persists_and_completes():
 
     detail = client.get(f"/v1/tasks/{task_id}")
     assert detail.status_code == 200
-    assert detail.json()["status"] == "completed"
+    detail_body = detail.json()
+    assert detail_body["status"] == "completed"
+    assert detail_body["selected_provider"] is not None
 
     events = client.get(f"/v1/tasks/{task_id}/events")
     assert events.status_code == 200
     types = {e["event_type"] for e in events.json()}
     assert "task.created" in types
+    assert "task.discovered" in types
     assert "task.completed" in types
