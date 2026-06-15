@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Markdown (README only in repo)
+*.md
+!README.md
+
+# Cursor local skills/docs
+.cursor/
+docs/
+AGENTS.md
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+
+# Secrets
+*.pem
+*.key
+credentials.json
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# Test / cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Supabase local
+supabase/.branches
+supabase/.temp
