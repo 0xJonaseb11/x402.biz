@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     )
     bazaar_search_limit: int = 10
 
+    evm_private_key: str = ""
+    svm_private_key: str = ""
+    x402_request_timeout: float = 60.0
+
 
 @lru_cache
 def get_settings() -> Settings:
