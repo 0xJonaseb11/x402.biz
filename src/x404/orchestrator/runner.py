@@ -1,4 +1,4 @@
-from decimal import Decimal
+import logging
 from typing import Any
 from uuid import UUID
 
@@ -6,15 +6,28 @@ from x404.db.repositories.tasks import TaskRepository
 from x404.orchestrator.graph import orchestrator
 from x404.orchestrator.state import TaskState
 
+logger = logging.getLogger(__name__)
+
 
 class TaskRunner:
     def __init__(self, repo: TaskRepository | None = None) -> None:
         self._repo = repo or TaskRepository()
 
+    def run_safe(self, task_id: UUID) -> None:
+        try:
+            self.run(task_id)
+        except Exception as exc:
+            logger.exception("task orchestration failed task_id=%s", task_id)
+            message = str(exc)[:500]
+            self._repo.update(task_id, {"status": "failed", "error": message})
+            self._repo.append_event(task_id, "task.failed", {"error": message})
+
     def run(self, task_id: UUID) -> dict[str, Any]:
         row = self._repo.get(task_id)
         if row is None:
             raise ValueError(f"task not found: {task_id}")
+
+        self._repo.append_event(task_id, "task.orchestrator_started", {})
 
         initial: TaskState = {
             "task_id": str(task_id),
@@ -43,9 +56,12 @@ class TaskRunner:
             if key in result and result[key] is not None:
                 fields[key] = result[key]
 
-        if fields:
-            self._repo.update(task_id, fields)
-            self._repo.append_event(task_id, f"task.{fields.get('status', 'updated')}", fields)
+        if not fields:
+            return
+
+        self._repo.update(task_id, fields)
+        event_type = f"task.{fields.get('status', 'updated')}"
+        self._repo.append_event(task_id, event_type, fields)
 
 
 def default_preferred_networks() -> list[str]:
@@ -53,6 +69,3 @@ def default_preferred_networks() -> list[str]:
         "eip155:84532",
         "solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64",
     ]
-
-
-from x404.util.money import normalize_budget
