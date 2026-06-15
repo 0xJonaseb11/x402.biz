@@ -42,6 +42,18 @@ class TaskRunner:
         return result
 
     def _persist(self, task_id: UUID, result: TaskState) -> None:
+        candidates = result.get("candidates")
+        if candidates:
+            self._repo.append_event(
+                task_id,
+                "task.discovered",
+                {"count": len(candidates), "top": candidates[0] if candidates else None},
+            )
+
+        provider = result.get("selected_provider")
+        if provider:
+            self._repo.append_event(task_id, "task.provider_selected", {"selected_provider": provider})
+
         fields: dict[str, Any] = {}
         if status := result.get("status"):
             fields["status"] = status
@@ -56,12 +68,11 @@ class TaskRunner:
             if key in result and result[key] is not None:
                 fields[key] = result[key]
 
-        if not fields:
-            return
-
-        self._repo.update(task_id, fields)
-        event_type = f"task.{fields.get('status', 'updated')}"
-        self._repo.append_event(task_id, event_type, fields)
+        if fields:
+            self._repo.update(task_id, fields)
+            status = fields.get("status")
+            if status in ("completed", "failed"):
+                self._repo.append_event(task_id, f"task.{status}", fields)
 
 
 def default_preferred_networks() -> list[str]:
