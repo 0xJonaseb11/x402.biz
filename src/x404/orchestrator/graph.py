@@ -24,7 +24,10 @@ def build_graph():
         "procure": "procure",
         "fail": "fail",
     })
-    graph.add_edge("procure", "execute")
+    graph.add_conditional_edges("procure", nodes.route_after_procure, {
+        "execute": "execute",
+        "fail": "fail",
+    })
     graph.add_edge("execute", "verify")
     graph.add_edge("verify", "settle")
     graph.add_edge("settle", END)

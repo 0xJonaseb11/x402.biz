@@ -11,6 +11,7 @@ class TaskState(TypedDict, total=False):
     selected_provider: dict[str, Any] | None
     quote: dict[str, Any] | None
     payment_receipt: dict[str, Any] | None
+    task_output: str | None
     output_artifact_uri: str | None
     verification_report: dict[str, Any] | None
     error: str | None

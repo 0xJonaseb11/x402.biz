@@ -5,6 +5,7 @@ from typing import Any
 from x404.discovery.bazaar import BazaarClient
 from x404.discovery.ranking import select_top
 from x404.orchestrator.state import TaskState
+from x404.payments.buyer import get_buyer
 
 logger = logging.getLogger(__name__)
 
@@ -84,11 +85,46 @@ def negotiate_node(state: TaskState) -> dict[str, Any]:
 
 
 def procure_node(state: TaskState) -> dict[str, Any]:
-    return {"status": "executing"}
+    provider = state.get("selected_provider")
+    quote = state.get("quote")
+    if not provider or not quote:
+        return {"status": "failed", "error": "missing provider or quote for procurement"}
+
+    url = provider.get("url") or quote.get("url")
+    if not url:
+        return {"status": "failed", "error": "provider url missing"}
+
+    network = quote.get("network") or provider.get("network") or ""
+    scheme = quote.get("scheme") or provider.get("scheme") or "exact"
+    amount = quote.get("price_usdc") or str(provider.get("price_usdc") or "0")
+
+    try:
+        paid = get_buyer().pay_for_resource(url, method="GET", network=network, scheme=scheme)
+    except Exception as exc:
+        logger.exception("x402 payment failed url=%s", url)
+        return {"status": "failed", "error": f"payment failed: {exc}"[:500]}
+
+    if not paid.success:
+        return {
+            "status": "failed",
+            "error": f"payment unsuccessful status={paid.status_code}",
+            "payment_receipt": paid.to_receipt(amount),
+        }
+
+    receipt = paid.to_receipt(amount)
+    receipt["scheme"] = scheme
+
+    return {
+        "status": "executing",
+        "payment_receipt": receipt,
+        "task_output": paid.body,
+    }
 
 
 def execute_node(state: TaskState) -> dict[str, Any]:
-    return {"status": "verifying"}
+    output = state.get("task_output")
+    artifact = f"task:{state.get('task_id')}:output" if output else None
+    return {"status": "verifying", "output_artifact_uri": artifact, "task_output": output}
 
 
 def verify_node(state: TaskState) -> dict[str, Any]:
@@ -113,3 +149,9 @@ def route_after_negotiate(state: TaskState) -> str:
     if state.get("status") == "failed":
         return "fail"
     return "procure"
+
+
+def route_after_procure(state: TaskState) -> str:
+    if state.get("status") == "failed":
+        return "fail"
+    return "execute"

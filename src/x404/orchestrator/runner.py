@@ -2,6 +2,7 @@ import logging
 from typing import Any
 from uuid import UUID
 
+from x404.db.repositories.payments import PaymentRepository
 from x404.db.repositories.tasks import TaskRepository
 from x404.orchestrator.graph import orchestrator
 from x404.orchestrator.state import TaskState
@@ -10,8 +11,13 @@ logger = logging.getLogger(__name__)
 
 
 class TaskRunner:
-    def __init__(self, repo: TaskRepository | None = None) -> None:
+    def __init__(
+        self,
+        repo: TaskRepository | None = None,
+        payments: PaymentRepository | None = None,
+    ) -> None:
         self._repo = repo or TaskRepository()
+        self._payments = payments or PaymentRepository()
 
     def run_safe(self, task_id: UUID) -> None:
         try:
@@ -53,6 +59,23 @@ class TaskRunner:
         provider = result.get("selected_provider")
         if provider:
             self._repo.append_event(task_id, "task.provider_selected", {"selected_provider": provider})
+
+        receipt = result.get("payment_receipt")
+        if receipt and result.get("task_id"):
+            try:
+                self._payments.create(
+                    UUID(str(task_id)),
+                    receipt,
+                    quote=result.get("quote"),
+                    provider=provider,
+                )
+                self._repo.append_event(
+                    task_id,
+                    "task.payment_settled" if receipt.get("success") else "task.payment_failed",
+                    {"tx_signature": receipt.get("tx_signature"), "network": receipt.get("network")},
+                )
+            except Exception:
+                logger.exception("failed to persist payment task_id=%s", task_id)
 
         fields: dict[str, Any] = {}
         if status := result.get("status"):
