@@ -27,7 +27,7 @@ def create_task(body: CreateTaskRequest, background: BackgroundTasks) -> TaskRes
         budget_usdc=normalize_budget(body.budget_usdc),
         preferred_networks=networks,
     )
-    background.add_task(get_runner().run, UUID(row["id"]))
+    background.add_task(get_runner().run_safe, UUID(row["id"]))
     return TaskResponse.from_row(row)
 
 
