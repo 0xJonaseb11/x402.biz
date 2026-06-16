@@ -215,7 +215,6 @@ class TaskRunner:
 
 
 def default_preferred_networks() -> list[str]:
-    return [
-        "eip155:84532",
-        "solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64",
-    ]
+    from x404.networks import DEFAULT_TESTNET_NETWORKS
+
+    return list(DEFAULT_TESTNET_NETWORKS)

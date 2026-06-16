@@ -36,9 +36,16 @@ def discover_node(state: TaskState) -> dict[str, Any]:
         }
 
     if not candidates:
+        from x404.seller.enable import seller_enabled
+
+        hint = ""
+        if not seller_enabled():
+            hint = (
+                " (enable local seller: X402_PUBLIC_BASE_URL + X402_SELLER_EVM_PAY_TO)"
+            )
         return {
             "status": "failed",
-            "error": "no matching x402 services found",
+            "error": f"no matching x402 services found{hint}",
             "candidates": [],
         }
 
@@ -125,6 +132,11 @@ def procure_node(state: TaskState) -> dict[str, Any]:
     if not url:
         return {"status": "failed", "error": "provider url missing"}
 
+    from x404.payments.url import build_procurement_url, payment_failure_detail
+
+    intent = state.get("intent") or ""
+    url = build_procurement_url(url, intent)
+
     network = quote.get("network") or provider.get("network") or ""
     scheme = quote.get("scheme") or provider.get("scheme") or "exact"
     amount = quote.get("price_usdc") or str(provider.get("price_usdc") or "0")
@@ -136,9 +148,10 @@ def procure_node(state: TaskState) -> dict[str, Any]:
         return {"status": "failed", "error": f"payment failed: {exc}"[:500]}
 
     if not paid.success:
+        detail = payment_failure_detail(paid.settlement)
         return {
             "status": "failed",
-            "error": f"payment unsuccessful status={paid.status_code}",
+            "error": f"payment unsuccessful status={paid.status_code}{detail}",
             "payment_receipt": paid.to_receipt(amount),
         }
 

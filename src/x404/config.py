@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     spend_daily_cap_usdc: Decimal = Decimal("1000")
 
     x402_facilitator_url: str = "https://x402.org/facilitator"
+    x402_local_facilitator: bool = False
+    evm_facilitator_private_key: str = ""
+    base_sepolia_rpc_url: str = "https://base-sepolia-rpc.publicnode.com"
     x402_public_base_url: str = ""
     x402_seller_evm_pay_to: str = ""
     x402_seller_svm_pay_to: str = ""

@@ -96,3 +96,38 @@ def test_pick_accept_lowest_price():
     ]
     picked = pick_accept(accepts, ["eip155:84532"])
     assert picked["amount"] == "1000"
+
+
+def test_pick_accept_skips_mainnet_when_testnet_preferred():
+    accepts = [
+        {"amount": "5000", "network": "eip155:8453", "scheme": "exact"},
+        {"amount": "5000", "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", "scheme": "exact"},
+    ]
+    assert pick_accept(accepts, ["eip155:84532"]) is None
+
+
+def test_parse_resource_skips_mainnet_only_provider():
+    item = {
+        "serviceName": "Mainnet Only API",
+        "resource": "https://example.com/mainnet",
+        "accepts": [
+            {"amount": "5000", "network": "eip155:8453", "scheme": "exact"},
+        ],
+    }
+    preferred = ["eip155:84532", "solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64"]
+    assert parse_resource(item, preferred) is None
+
+
+def test_local_seller_candidates_base_sepolia(seller_env):
+    from x404.discovery.local import local_seller_candidates
+
+    candidates = local_seller_candidates(["eip155:84532"])
+    assert len(candidates) == 1
+    assert candidates[0].network == "eip155:84532"
+    assert candidates[0].url == "https://api.example.com/v1/seller/research"
+
+
+def test_local_seller_hidden_when_disabled(seller_disabled):
+    from x404.discovery.local import local_seller_candidates
+
+    assert local_seller_candidates(["eip155:84532"]) == []

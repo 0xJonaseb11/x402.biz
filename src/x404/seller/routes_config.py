@@ -4,6 +4,13 @@ from x404.config import get_settings
 from x404.seller.catalog import build_research_bazaar_extension
 from x404.seller.server import BASE_SEPOLIA, SOLANA_DEVNET
 
+# Base Sepolia USDC EIP-712 domain + facilitator gas hint (x402 testnet quirk).
+BASE_SEPOLIA_EVM_EXTRA = {
+    "name": "USDC",
+    "version": "2",
+    "gasLimit": "10000000000000",
+}
+
 
 def build_seller_routes() -> RoutesConfig:
     settings = get_settings()
@@ -16,6 +23,7 @@ def build_seller_routes() -> RoutesConfig:
                 pay_to=settings.x402_seller_evm_pay_to,
                 price=settings.x402_seller_research_price,
                 network=BASE_SEPOLIA,
+                extra=BASE_SEPOLIA_EVM_EXTRA,
             )
         )
     if settings.x402_seller_svm_pay_to:

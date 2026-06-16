@@ -54,6 +54,8 @@ class PaymentRepository:
             .maybe_single()
             .execute()
         )
+        if result is None:
+            return None
         return result.data
 
     def sum_settled_last_24h(self) -> Decimal:
@@ -67,5 +69,5 @@ class PaymentRepository:
             .gte("created_at", since)
             .execute()
         )
-        rows = result.data or []
+        rows = (result.data if result is not None else None) or []
         return sum((Decimal(str(row["amount_usdc"])) for row in rows), Decimal("0"))

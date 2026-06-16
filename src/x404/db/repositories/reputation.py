@@ -15,6 +15,8 @@ class ReputationRepository:
             .maybe_single()
             .execute()
         )
+        if result is None:
+            return None
         return result.data
 
     def get_many(self, provider_keys: list[str]) -> dict[str, dict[str, Any]]:
@@ -26,6 +28,8 @@ class ReputationRepository:
             .in_("provider_key", provider_keys)
             .execute()
         )
+        if result is None:
+            return {}
         rows = result.data or []
         return {row["provider_key"]: row for row in rows}
 
@@ -50,4 +54,6 @@ class ReputationRepository:
             .upsert(row, on_conflict="provider_key")
             .execute()
         )
+        if result is None or not result.data:
+            raise RuntimeError("reputation upsert returned no data")
         return result.data[0]

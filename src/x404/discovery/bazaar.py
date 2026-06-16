@@ -4,6 +4,7 @@ from typing import Any
 import httpx
 
 from x404.config import get_settings
+from x404.discovery.local import local_seller_candidates
 from x404.discovery.parser import parse_resource
 from x404.discovery.ranking import rank_candidates
 from x404.models.discovery import ServiceCandidate
@@ -44,6 +45,11 @@ class BazaarClient:
                 continue
             seen_urls.add(parsed.url)
             candidates.append(parsed)
+
+        for local in local_seller_candidates(preferred_networks):
+            if local.url not in seen_urls:
+                seen_urls.add(local.url)
+                candidates.append(local)
 
         from x404.reputation.enrich import enrich_candidates
 
