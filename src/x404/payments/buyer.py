@@ -66,7 +66,11 @@ class X402Buyer:
         try:
             return http_layer.get_payment_settle_response(response.headers.get)
         except ValueError:
-            logger.warning("paid response missing settlement header url=%s status=%s", response.url, response.status_code)
+            logger.warning(
+                "paid response missing settlement header url=%s status=%s",
+                response.url,
+                response.status_code,
+            )
             return None
 
 

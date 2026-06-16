@@ -64,7 +64,13 @@ def test_reputation_agent_records_success():
 def test_blend_prefers_local_history():
     class FakeRepo:
         def get(self, key):
-            return {"provider_key": key, "score": 90.0, "sample_size": 5, "networks": [], "metrics": {}}
+            return {
+                "provider_key": key,
+                "score": 90.0,
+                "sample_size": 5,
+                "networks": [],
+                "metrics": {},
+            }
 
         def get_many(self, keys):
             return {}

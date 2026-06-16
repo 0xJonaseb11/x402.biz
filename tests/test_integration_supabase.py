@@ -1,15 +1,15 @@
-import pytest
 from decimal import Decimal
 from unittest.mock import MagicMock
 from uuid import UUID
 
+import pytest
 from fastapi.testclient import TestClient
 
 from x404.config import get_settings
 from x404.db.repositories.payments import PaymentRepository
 from x404.db.repositories.tasks import TaskRepository
-from x404.main import app
 from x404.e2e.lifecycle import assert_success_lifecycle
+from x404.main import app
 from x404.models.discovery import ServiceCandidate
 from x404.orchestrator.runner import TaskRunner
 

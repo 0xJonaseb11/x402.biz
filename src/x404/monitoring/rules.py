@@ -20,7 +20,10 @@ def evaluate_alerts(
                 code="payment_failure",
                 severity="critical",
                 message="x402 payment did not settle successfully",
-                detail={"network": receipt.get("network"), "tx_signature": receipt.get("tx_signature")},
+                detail={
+                    "network": receipt.get("network"),
+                    "tx_signature": receipt.get("tx_signature"),
+                },
             )
         )
 
@@ -52,7 +55,9 @@ def evaluate_alerts(
                 MonitorAlert(
                     code="spend_spike",
                     severity="warning",
-                    message=f"task payment {amount} USDC exceeds alert threshold {spend_alert_usdc}",
+                    message=(
+                        f"task payment {amount} USDC exceeds alert threshold {spend_alert_usdc}"
+                    ),
                     detail={"amount_usdc": str(amount), "threshold_usdc": str(spend_alert_usdc)},
                 )
             )

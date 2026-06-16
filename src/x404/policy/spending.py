@@ -46,7 +46,10 @@ def evaluate_spend(
     level2_auto_approve: bool | None = None,
 ) -> SpendDecision:
     settings = get_settings()
-    auto_l2 = level2_auto_approve if level2_auto_approve is not None else settings.spend_level2_auto_approve
+    if level2_auto_approve is not None:
+        auto_l2 = level2_auto_approve
+    else:
+        auto_l2 = settings.spend_level2_auto_approve
 
     projected = daily_spent_usdc + amount_usdc
     if projected > daily_cap_usdc:

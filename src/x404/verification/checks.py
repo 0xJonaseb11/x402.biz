@@ -27,7 +27,9 @@ def check_payment_proof(receipt: dict[str, Any] | None) -> tuple[bool, str | Non
     return True, None
 
 
-def check_schema_conformance(output_body: str, schema: dict[str, Any] | None) -> tuple[bool, str | None]:
+def check_schema_conformance(
+    output_body: str, schema: dict[str, Any] | None
+) -> tuple[bool, str | None]:
     if not schema:
         return True, None
 

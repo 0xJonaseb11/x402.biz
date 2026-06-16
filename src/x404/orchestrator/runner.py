@@ -4,10 +4,10 @@ from uuid import UUID
 
 from x404.db.repositories.payments import PaymentRepository
 from x404.db.repositories.tasks import TaskRepository
+from x404.orchestrator import nodes
 from x404.orchestrator.graph import orchestrator
 from x404.orchestrator.pipeline import POST_APPROVAL_PIPELINE
 from x404.orchestrator.state import TaskState
-from x404.orchestrator import nodes
 
 logger = logging.getLogger(__name__)
 
@@ -126,7 +126,11 @@ class TaskRunner:
 
         provider = result.get("selected_provider")
         if provider:
-            self._repo.append_event(task_id, "task.provider_selected", {"selected_provider": provider})
+            self._repo.append_event(
+                task_id,
+                "task.provider_selected",
+                {"selected_provider": provider},
+            )
 
         if result.get("status") == "awaiting_approval":
             self._repo.append_event(
@@ -147,7 +151,10 @@ class TaskRunner:
                 self._repo.append_event(
                     task_id,
                     "task.payment_settled" if receipt.get("success") else "task.payment_failed",
-                    {"tx_signature": receipt.get("tx_signature"), "network": receipt.get("network")},
+                    {
+                        "tx_signature": receipt.get("tx_signature"),
+                        "network": receipt.get("network"),
+                    },
                 )
             except Exception:
                 logger.exception("failed to persist payment task_id=%s", task_id)

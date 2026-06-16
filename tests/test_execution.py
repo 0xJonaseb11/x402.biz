@@ -13,7 +13,11 @@ def test_execution_runner_success():
         task_id="task-1",
         intent="research",
         output_body='{"result":"ok"}',
-        quote={"url": "https://api.example/v1", "network": "eip155:84532", "price_usdc": "0.010000"},
+        quote={
+            "url": "https://api.example/v1",
+            "network": "eip155:84532",
+            "price_usdc": "0.010000",
+        },
         provider={"url": "https://api.example/v1", "network": "eip155:84532"},
     )
     assert result.ok is True

@@ -1,4 +1,5 @@
 from functools import lru_cache
+
 from supabase import Client, create_client
 from x404.config import get_settings
 
