@@ -48,6 +48,57 @@ def pick_accept(
     return pool[0]
 
 
+def catalog_item_matches_query(item: dict[str, Any], query: str) -> bool:
+    trimmed = query.strip()
+    if not trimmed:
+        return True
+    needle = trimmed.lower()
+    haystack = " ".join(
+        [
+            str(item.get("serviceName") or ""),
+            str(item.get("description") or ""),
+            resource_url(item),
+        ]
+    ).lower()
+    return needle in haystack
+
+
+def parse_price_usdc(value: str | int | float) -> Decimal:
+    text = str(value).strip()
+    if text.startswith("$"):
+        return Decimal(text.removeprefix("$")).quantize(Decimal("0.000001"))
+    return parse_amount_usdc(text)
+
+
+def parse_manifest_resource(
+    resource: dict[str, Any], preferred_networks: list[str]
+) -> ServiceCandidate | None:
+    url = str(resource.get("url") or "")
+    network = str(resource.get("network") or "")
+    scheme = str(resource.get("scheme") or "exact")
+    if not url or not network:
+        return None
+    if preferred_networks and network not in preferred_networks:
+        return None
+    if scheme != "exact":
+        return None
+
+    price_raw = resource.get("price") or resource.get("amount") or "0"
+    name = str(resource.get("description") or resource.get("name") or url)
+
+    return ServiceCandidate(
+        service=name,
+        provider=name,
+        url=url,
+        price_usdc=parse_price_usdc(price_raw),
+        network=network,
+        scheme=scheme,
+        reputation_score=75.0,
+        description=resource.get("description"),
+        output_schema=resource.get("outputSchema"),
+    )
+
+
 def parse_resource(item: dict[str, Any], preferred_networks: list[str]) -> ServiceCandidate | None:
     accept = pick_accept(item.get("accepts") or [], preferred_networks)
     url = resource_url(item)

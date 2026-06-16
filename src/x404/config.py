@@ -23,7 +23,12 @@ class Settings(BaseSettings):
     bazaar_search_url: str = (
         "https://api.cdp.coinbase.com/platform/v2/x402/discovery/search"
     )
+    bazaar_resources_url: str = (
+        "https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources"
+    )
     bazaar_search_limit: int = 10
+    bazaar_catalog_limit: int = 50
+    discovery_registry_limit: int = 20
 
     evm_private_key: str = ""
     svm_private_key: str = ""

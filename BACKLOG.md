@@ -34,7 +34,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 | Status | ID | Branch | Deliverable |
 |--------|-----|--------|-------------|
 | [x] | B1 | `feat/contracts` | Persist negotiated quotes to `contracts` table |
-| [ ] | B2 | `feat/discovery+` | Discovery fallbacks: Bazaar catalog, `/.well-known/x402`, `services` registry |
+| [x] | B2 | `feat/discovery+` | Discovery fallbacks: Bazaar catalog, `/.well-known/x402`, `services` registry |
 | [ ] | B3 | `feat/refund` | Refund / compensating action on verification failure |
 | [ ] | B4 | `feat/artifacts` | Real artifact storage (S3) or documented MVP decision |
 | [ ] | B5 | `feat/settle` | Settlement agent: document procure=settle for `exact` or implement explicit settle step |
@@ -86,6 +86,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 ## PR merge order (current sprint)
 
 1. ~~`feat/phase-a`~~ — Phase A complete (merge to main)
-2. `feat/contracts` — B1 (merged or on branch)
-3. Phase B remaining (B2–B5, order flexible)
+2. ~~`feat/contracts`~~ — B1 on main via #17
+3. `feat/discovery+` — B2 discovery fallbacks
+4. Phase B remaining (B3–B5)
 4. Phase C then Phase D
