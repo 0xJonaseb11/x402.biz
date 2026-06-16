@@ -43,6 +43,7 @@ Tasks: `POST /v1/tasks`, `GET /v1/tasks/{task_id}`, `GET /v1/tasks/{task_id}/eve
 
 Approval (when status is `awaiting_approval`):
 
+- `GET /v1/tasks/approvals` — list tasks pending human approval
 - `POST /v1/tasks/{task_id}/approve`
 - `POST /v1/tasks/{task_id}/reject` with optional `{"reason": "..."}`
 

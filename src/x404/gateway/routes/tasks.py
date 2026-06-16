@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 
 from x404.db.repositories.tasks import TaskRepository
 from x404.models.task import (
@@ -8,6 +8,7 @@ from x404.models.task import (
     RejectTaskRequest,
     TaskEventResponse,
     TaskResponse,
+    TaskStatus,
 )
 from x404.orchestrator.runner import TaskRunner, default_preferred_networks
 from x404.util.money import normalize_budget
@@ -34,6 +35,12 @@ def create_task(body: CreateTaskRequest, background: BackgroundTasks) -> TaskRes
     )
     background.add_task(get_runner().run_safe, UUID(row["id"]))
     return TaskResponse.from_row(row)
+
+
+@router.get("/approvals", response_model=list[TaskResponse])
+def list_approval_inbox(limit: int = Query(default=50, ge=1, le=200)) -> list[TaskResponse]:
+    rows = get_repo().list_by_status(TaskStatus.AWAITING_APPROVAL, limit=limit)
+    return [TaskResponse.from_row(row) for row in rows]
 
 
 @router.get("/{task_id}", response_model=TaskResponse)
