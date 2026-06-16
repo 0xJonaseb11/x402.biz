@@ -36,7 +36,7 @@ def test_repository_create_and_read():
 
 
 @requires_supabase
-def test_runner_persists_completed(monkeypatch, mock_buyer, zero_daily_spend):
+def test_runner_persists_completed(monkeypatch, mock_buyer, zero_daily_spend, mock_reputation):
     candidate = ServiceCandidate(
         service="Deep Research API",
         provider="Deep Research API",
@@ -71,6 +71,7 @@ def test_runner_persists_completed(monkeypatch, mock_buyer, zero_daily_spend):
     assert "task.discovered" in types
     assert "task.provider_selected" in types
     assert "task.payment_settled" in types
+    assert "task.reputation_updated" in types
     assert "task.completed" in types
 
 
@@ -93,7 +94,7 @@ def test_runner_safe_marks_failed_on_error(monkeypatch):
 
 
 @requires_supabase
-def test_api_create_task_persists_and_completes(monkeypatch, mock_buyer, zero_daily_spend):
+def test_api_create_task_persists_and_completes(monkeypatch, mock_buyer, zero_daily_spend, mock_reputation):
     candidate = ServiceCandidate(
         service="Deep Research API",
         provider="Deep Research API",

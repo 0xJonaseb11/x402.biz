@@ -54,7 +54,9 @@ def test_negotiate_node_selects_provider(mock_candidates):
     assert result["quote"]["price_usdc"] == "0.005000"
 
 
-def test_graph_with_mock_discovery(monkeypatch, mock_candidates, mock_buyer, zero_daily_spend):
+def test_graph_with_mock_discovery(
+    monkeypatch, mock_candidates, mock_buyer, zero_daily_spend, mock_reputation
+):
     bazaar = MagicMock()
     bazaar.search.return_value = mock_candidates
     monkeypatch.setattr(nodes, "get_bazaar", lambda: bazaar)
