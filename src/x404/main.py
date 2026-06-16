@@ -3,14 +3,27 @@ import logging
 from fastapi import FastAPI
 
 from x404.config import get_settings
-from x404.gateway.routes import health, tasks
+from x404.gateway.routes import health, seller, tasks
+from x404.seller.enable import seller_enabled
+from x404.seller.middleware import attach_seller_middleware
 
 logging.basicConfig(level=get_settings().log_level)
 
-app = FastAPI(title="X404 Agent Gateway", version="0.1.0")
 
-app.include_router(health.router)
-app.include_router(tasks.router)
+def create_app() -> FastAPI:
+    app = FastAPI(title="X404 Agent Gateway", version="0.1.0")
+
+    app.include_router(health.router)
+    app.include_router(tasks.router)
+
+    if seller_enabled():
+        attach_seller_middleware(app)
+        app.include_router(seller.router)
+
+    return app
+
+
+app = create_app()
 
 
 def main() -> None:

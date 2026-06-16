@@ -14,7 +14,7 @@ dependencies = [
     "langchain-core>=0.3.0",
     "httpx>=0.28.0",
     "python-dotenv>=1.0.0",
-    "x402[evm,httpx,svm]>=2.13.0",
+    "x402[evm,extensions,fastapi,httpx,svm]>=2.13.0",
     "eth-account>=0.13.7",
 ]
 
