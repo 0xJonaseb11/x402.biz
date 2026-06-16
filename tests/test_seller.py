@@ -4,22 +4,7 @@ from fastapi.testclient import TestClient
 from x404.config import get_settings
 from x404.main import create_app
 from x404.seller.routes_config import build_seller_routes
-from x404.seller.server import reset_resource_server
 from x404.seller.service import run_research
-
-
-@pytest.fixture
-def seller_env(monkeypatch):
-    monkeypatch.setenv(
-        "X402_SELLER_EVM_PAY_TO",
-        "0x1234567890123456789012345678901234567890",
-    )
-    monkeypatch.setenv("X402_PUBLIC_BASE_URL", "https://api.example.com")
-    get_settings.cache_clear()
-    reset_resource_server()
-    yield
-    get_settings.cache_clear()
-    reset_resource_server()
 
 
 def test_run_research():

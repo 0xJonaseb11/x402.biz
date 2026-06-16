@@ -3,7 +3,23 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from x404.config import get_settings
 from x404.payments.models import PaidResourceResult
+from x404.seller.server import reset_resource_server
+
+
+@pytest.fixture
+def seller_env(monkeypatch):
+    monkeypatch.setenv(
+        "X402_SELLER_EVM_PAY_TO",
+        "0x1234567890123456789012345678901234567890",
+    )
+    monkeypatch.setenv("X402_PUBLIC_BASE_URL", "https://api.example.com")
+    get_settings.cache_clear()
+    reset_resource_server()
+    yield
+    get_settings.cache_clear()
+    reset_resource_server()
 
 
 @pytest.fixture
