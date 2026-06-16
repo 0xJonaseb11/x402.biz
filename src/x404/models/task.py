@@ -68,3 +68,7 @@ class TaskEventResponse(BaseModel):
         if isinstance(value, str):
             return value.replace("Z", "+00:00")
         return value
+
+
+class RejectTaskRequest(BaseModel):
+    reason: str = Field(default="spend rejected", max_length=500)

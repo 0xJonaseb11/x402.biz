@@ -3,7 +3,12 @@ from uuid import UUID
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 
 from x404.db.repositories.tasks import TaskRepository
-from x404.models.task import CreateTaskRequest, TaskEventResponse, TaskResponse
+from x404.models.task import (
+    CreateTaskRequest,
+    RejectTaskRequest,
+    TaskEventResponse,
+    TaskResponse,
+)
 from x404.orchestrator.runner import TaskRunner, default_preferred_networks
 from x404.util.money import normalize_budget
 
@@ -46,3 +51,28 @@ def list_task_events(task_id: UUID) -> list[TaskEventResponse]:
         raise HTTPException(status_code=404, detail="task not found")
     events = repo.list_events(task_id)
     return [TaskEventResponse.model_validate(e) for e in events]
+
+
+@router.post("/{task_id}/approve", response_model=TaskResponse)
+def approve_task(task_id: UUID, background: BackgroundTasks) -> TaskResponse:
+    repo = get_repo()
+    row = repo.get(task_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="task not found")
+    if row["status"] != "awaiting_approval":
+        raise HTTPException(status_code=409, detail="task is not awaiting approval")
+    background.add_task(get_runner().run_safe_approved, task_id)
+    return TaskResponse.from_row(row)
+
+
+@router.post("/{task_id}/reject", response_model=TaskResponse)
+def reject_task(task_id: UUID, body: RejectTaskRequest) -> TaskResponse:
+    runner = get_runner()
+    try:
+        runner.reject(task_id, body.reason)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    row = get_repo().get(task_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="task not found")
+    return TaskResponse.from_row(row)
