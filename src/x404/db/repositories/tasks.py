@@ -34,6 +34,8 @@ class TaskRepository:
             .maybe_single()
             .execute()
         )
+        if result is None:
+            return None
         return result.data
 
     def update(self, task_id: UUID, fields: dict[str, Any]) -> dict[str, Any]:
