@@ -153,13 +153,57 @@ def procure_node(state: TaskState) -> dict[str, Any]:
 
 
 def execute_node(state: TaskState) -> dict[str, Any]:
+    from x404.execution.runner import get_execution_runner
+
     output = state.get("task_output")
-    artifact = f"task:{state.get('task_id')}:output" if output else None
-    return {"status": "verifying", "output_artifact_uri": artifact, "task_output": output}
+    quote = state.get("quote")
+    provider = state.get("selected_provider")
+    task_id = state.get("task_id") or ""
+
+    if not quote or not provider:
+        return {"status": "failed", "error": "missing quote or provider for execution"}
+
+    result = get_execution_runner().run(
+        task_id=task_id,
+        intent=state.get("intent") or "",
+        output_body=output,
+        quote=quote,
+        provider=provider,
+    )
+    if not result.ok:
+        return {"status": "failed", "error": result.error or "execution failed"}
+
+    manifest = result.manifest.to_dict() if result.manifest else None
+    return {
+        "status": "verifying",
+        "output_artifact_uri": result.artifact_uri,
+        "execution_manifest": manifest,
+        "task_output": output,
+    }
 
 
 def verify_node(state: TaskState) -> dict[str, Any]:
-    return {"status": "settling", "verification_report": {"passed": True, "checks": []}}
+    from x404.verification.validator import get_verification_validator
+
+    manifest = state.get("execution_manifest")
+    if not manifest:
+        return {"status": "failed", "error": "missing execution manifest for verification"}
+
+    provider = state.get("selected_provider") or {}
+    report = get_verification_validator().validate(
+        output_body=state.get("task_output"),
+        manifest=manifest,
+        payment_receipt=state.get("payment_receipt"),
+        output_schema=provider.get("output_schema"),
+    )
+    report_dict = report.to_dict()
+    if not report.passed:
+        return {
+            "status": "failed",
+            "error": "verification failed",
+            "verification_report": report_dict,
+        }
+    return {"status": "settling", "verification_report": report_dict}
 
 
 def settle_node(state: TaskState) -> dict[str, Any]:
@@ -195,3 +239,9 @@ def route_after_procure(state: TaskState) -> str:
     if state.get("status") == "failed":
         return "fail"
     return "execute"
+
+
+def route_after_verify(state: TaskState) -> str:
+    if state.get("status") == "failed":
+        return "fail"
+    return "settle"

@@ -40,12 +40,29 @@ def test_graph_reaches_completed(mock_bazaar, mock_buyer, zero_daily_spend):
     assert result["status"] == "completed"
     assert result["selected_provider"] is not None
     assert result["payment_receipt"] is not None
+    assert result["execution_manifest"] is not None
+    assert result["verification_report"]["passed"] is True
+    assert result["output_artifact_uri"].startswith("artifact://tasks/")
     mock_buyer.pay_for_resource.assert_called_once()
 
 
-def test_verify_node_sets_report():
+def test_verify_node_fails_without_manifest():
     result = nodes.verify_node({})
-    assert result["verification_report"]["passed"] is True
+    assert result["status"] == "failed"
+    assert "manifest" in result["error"]
+
+
+def test_execute_node_builds_manifest():
+    state: TaskState = {
+        "task_id": "task-1",
+        "intent": "research",
+        "task_output": '{"ok":true}',
+        "quote": {"url": "https://example.com/api", "network": "eip155:84532", "price_usdc": "0.01"},
+        "selected_provider": {"url": "https://example.com/api"},
+    }
+    result = nodes.execute_node(state)
+    assert result["status"] == "verifying"
+    assert result["execution_manifest"]["content_hash"]
 
 
 def test_normalize_budget():

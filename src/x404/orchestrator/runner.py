@@ -152,6 +152,19 @@ class TaskRunner:
             except Exception:
                 logger.exception("failed to persist payment task_id=%s", task_id)
 
+        manifest = result.get("execution_manifest")
+        if manifest:
+            self._repo.append_event(
+                task_id,
+                "task.executed",
+                {"artifact_uri": result.get("output_artifact_uri"), "manifest": manifest},
+            )
+
+        verification = result.get("verification_report")
+        if verification:
+            event = "task.verified" if verification.get("passed") else "task.verification_failed"
+            self._repo.append_event(task_id, event, verification)
+
         fields: dict[str, Any] = {}
         if status := result.get("status"):
             fields["status"] = status

@@ -35,7 +35,10 @@ def build_graph():
         "fail": "fail",
     })
     graph.add_edge("execute", "verify")
-    graph.add_edge("verify", "settle")
+    graph.add_conditional_edges("verify", nodes.route_after_verify, {
+        "settle": "settle",
+        "fail": "fail",
+    })
     graph.add_edge("settle", END)
     graph.add_edge("fail", END)
 
