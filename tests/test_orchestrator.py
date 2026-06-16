@@ -27,7 +27,7 @@ def mock_bazaar(monkeypatch):
     return bazaar
 
 
-def test_graph_reaches_completed(mock_bazaar, mock_buyer):
+def test_graph_reaches_completed(mock_bazaar, mock_buyer, zero_daily_spend):
     graph = build_graph()
     initial: TaskState = {
         "task_id": "00000000-0000-0000-0000-000000000001",

@@ -1,7 +1,17 @@
-import pytest
+from decimal import Decimal
 from unittest.mock import MagicMock
 
+import pytest
+
 from x404.payments.models import PaidResourceResult
+
+
+@pytest.fixture
+def zero_daily_spend(monkeypatch):
+    monkeypatch.setattr(
+        "x404.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
+        lambda self: Decimal("0"),
+    )
 
 
 @pytest.fixture

@@ -4,7 +4,7 @@ from x404.orchestrator import nodes
 from x404.payments.models import PaidResourceResult
 
 
-def test_procure_node_success(monkeypatch):
+def test_procure_node_success(monkeypatch, zero_daily_spend):
     buyer = MagicMock()
     buyer.pay_for_resource.return_value = PaidResourceResult(
         url="https://example.com/api",

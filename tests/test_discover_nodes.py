@@ -49,12 +49,12 @@ def test_negotiate_node_selects_provider(mock_candidates):
         "preferred_networks": ["solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64"],
     }
     result = nodes.negotiate_node(state)
-    assert result["status"] == "procuring"
+    assert result["status"] == "authorizing"
     assert result["selected_provider"]["url"] == "https://example.com/deep-research"
     assert result["quote"]["price_usdc"] == "0.005000"
 
 
-def test_graph_with_mock_discovery(monkeypatch, mock_candidates, mock_buyer):
+def test_graph_with_mock_discovery(monkeypatch, mock_candidates, mock_buyer, zero_daily_spend):
     bazaar = MagicMock()
     bazaar.search.return_value = mock_candidates
     monkeypatch.setattr(nodes, "get_bazaar", lambda: bazaar)
