@@ -9,6 +9,7 @@ from x404.config import get_settings
 from x404.db.repositories.payments import PaymentRepository
 from x404.db.repositories.tasks import TaskRepository
 from x404.main import app
+from x404.e2e.lifecycle import assert_success_lifecycle
 from x404.models.discovery import ServiceCandidate
 from x404.orchestrator.runner import TaskRunner
 
@@ -36,7 +37,9 @@ def test_repository_create_and_read():
 
 
 @requires_supabase
-def test_runner_persists_completed(monkeypatch, mock_buyer, zero_daily_spend, mock_monitoring):
+def test_runner_persists_completed(
+    monkeypatch, mock_buyer, zero_daily_spend, mock_monitoring, mock_reputation
+):
     candidate = ServiceCandidate(
         service="Deep Research API",
         provider="Deep Research API",
@@ -68,11 +71,7 @@ def test_runner_persists_completed(monkeypatch, mock_buyer, zero_daily_spend, mo
 
     events = repo.list_events(task_id)
     types = {e["event_type"] for e in events}
-    assert "task.discovered" in types
-    assert "task.provider_selected" in types
-    assert "task.payment_settled" in types
-    assert "task.reputation_updated" in types
-    assert "task.completed" in types
+    assert_success_lifecycle(types)
 
 
 @requires_supabase
@@ -94,7 +93,9 @@ def test_runner_safe_marks_failed_on_error(monkeypatch):
 
 
 @requires_supabase
-def test_api_create_task_persists_and_completes(monkeypatch, mock_buyer, zero_daily_spend, mock_monitoring):
+def test_api_create_task_persists_and_completes(
+    monkeypatch, mock_buyer, zero_daily_spend, mock_monitoring, mock_reputation
+):
     candidate = ServiceCandidate(
         service="Deep Research API",
         provider="Deep Research API",
@@ -128,5 +129,4 @@ def test_api_create_task_persists_and_completes(monkeypatch, mock_buyer, zero_da
     assert events.status_code == 200
     types = {e["event_type"] for e in events.json()}
     assert "task.created" in types
-    assert "task.discovered" in types
-    assert "task.completed" in types
+    assert_success_lifecycle(types)

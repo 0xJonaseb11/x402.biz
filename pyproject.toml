@@ -44,4 +44,5 @@ asyncio_mode = "auto"
 testpaths = ["tests"]
 markers = [
     "integration: tests that require live Supabase credentials",
+    "e2e_live: live testnet E2E against a running gateway",
 ]
