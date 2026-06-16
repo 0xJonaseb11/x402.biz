@@ -39,7 +39,7 @@ uv run uvicorn x404.main:app --host 0.0.0.0 --port 8000 --reload
 
 Health: `GET /health`
 
-Tasks: `POST /v1/tasks`, `GET /v1/tasks/{task_id}`, `GET /v1/tasks/{task_id}/events`
+Tasks: `POST /v1/tasks`, `GET /v1/tasks`, `GET /v1/tasks/{task_id}`, `GET /v1/tasks/{task_id}/events`
 
 Approval (when status is `awaiting_approval`):
 
