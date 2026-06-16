@@ -23,6 +23,16 @@ def seller_env(monkeypatch):
 
 
 @pytest.fixture
+def mock_monitoring(monkeypatch):
+    from x404.models.monitoring import MonitoringReport
+
+    agent = MagicMock()
+    agent.analyze_task.return_value = MonitoringReport(task_id="", alerts=[])
+    monkeypatch.setattr("x404.monitoring.agent.get_monitoring_agent", lambda: agent)
+    return agent
+
+
+@pytest.fixture
 def zero_daily_spend(monkeypatch):
     monkeypatch.setattr(
         "x404.db.repositories.payments.PaymentRepository.sum_settled_last_24h",

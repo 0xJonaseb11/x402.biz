@@ -36,7 +36,7 @@ def test_repository_create_and_read():
 
 
 @requires_supabase
-def test_runner_persists_completed(monkeypatch, mock_buyer, zero_daily_spend):
+def test_runner_persists_completed(monkeypatch, mock_buyer, zero_daily_spend, mock_monitoring):
     candidate = ServiceCandidate(
         service="Deep Research API",
         provider="Deep Research API",
@@ -93,7 +93,7 @@ def test_runner_safe_marks_failed_on_error(monkeypatch):
 
 
 @requires_supabase
-def test_api_create_task_persists_and_completes(monkeypatch, mock_buyer, zero_daily_spend):
+def test_api_create_task_persists_and_completes(monkeypatch, mock_buyer, zero_daily_spend, mock_monitoring):
     candidate = ServiceCandidate(
         service="Deep Research API",
         provider="Deep Research API",

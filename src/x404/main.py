@@ -3,7 +3,7 @@ import logging
 from fastapi import FastAPI
 
 from x404.config import get_settings
-from x404.gateway.routes import health, seller, tasks, well_known
+from x404.gateway.routes import health, monitoring, seller, tasks, well_known
 from x404.seller.enable import seller_enabled
 from x404.seller.middleware import attach_seller_middleware
 
@@ -15,6 +15,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(tasks.router)
+    app.include_router(monitoring.router)
     app.include_router(well_known.router)
 
     if seller_enabled():
