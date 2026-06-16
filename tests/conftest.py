@@ -4,6 +4,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from x404.config import get_settings
+from x404.models.reputation import ReputationRecord
 from x404.payments.models import PaidResourceResult
 from x404.seller.server import reset_resource_server
 
@@ -38,6 +39,20 @@ def zero_daily_spend(monkeypatch):
         "x404.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
         lambda self: Decimal("0"),
     )
+
+
+@pytest.fixture
+def mock_reputation(monkeypatch):
+    agent = MagicMock()
+    agent.record_outcome.return_value = ReputationRecord(
+        provider="https://example.com/deep-research",
+        score=100.0,
+        sample_size=1,
+        networks=["solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64"],
+    )
+    agent.blend_score.side_effect = lambda _url, catalog_score: catalog_score
+    monkeypatch.setattr("x404.reputation.agent.get_reputation_agent", lambda: agent)
+    return agent
 
 
 @pytest.fixture
