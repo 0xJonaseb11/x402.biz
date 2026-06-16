@@ -165,6 +165,10 @@ class TaskRunner:
             event = "task.verified" if verification.get("passed") else "task.verification_failed"
             self._repo.append_event(task_id, event, verification)
 
+        reputation = result.get("reputation_report")
+        if reputation:
+            self._repo.append_event(task_id, "task.reputation_updated", reputation)
+
         fields: dict[str, Any] = {}
         if status := result.get("status"):
             fields["status"] = status

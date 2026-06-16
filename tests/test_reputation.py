@@ -8,7 +8,6 @@ from x404.reputation.scoring import apply_outcome, calculate_score, initial_metr
 def test_calculate_score_neutral_when_empty():
     assert calculate_score(initial_metrics()) == DEFAULT_SCORE
 
-
 def test_calculate_score_perfect_delivery():
     metrics = initial_metrics()
     metrics["completed"] = 10

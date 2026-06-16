@@ -14,6 +14,7 @@ def build_graph():
     graph.add_node("execute", nodes.execute_node)
     graph.add_node("verify", nodes.verify_node)
     graph.add_node("settle", nodes.settle_node)
+    graph.add_node("reputation", nodes.reputation_node)
     graph.add_node("fail", nodes.fail_node)
 
     graph.add_edge(START, "discover")
@@ -39,7 +40,8 @@ def build_graph():
         "settle": "settle",
         "fail": "fail",
     })
-    graph.add_edge("settle", END)
+    graph.add_edge("settle", "reputation")
+    graph.add_edge("reputation", END)
     graph.add_edge("fail", END)
 
     return graph.compile()

@@ -27,7 +27,7 @@ def mock_bazaar(monkeypatch):
     return bazaar
 
 
-def test_graph_reaches_completed(mock_bazaar, mock_buyer, zero_daily_spend):
+def test_graph_reaches_completed(mock_bazaar, mock_buyer, zero_daily_spend, mock_reputation):
     graph = build_graph()
     initial: TaskState = {
         "task_id": "00000000-0000-0000-0000-000000000001",
@@ -43,7 +43,20 @@ def test_graph_reaches_completed(mock_bazaar, mock_buyer, zero_daily_spend):
     assert result["execution_manifest"] is not None
     assert result["verification_report"]["passed"] is True
     assert result["output_artifact_uri"].startswith("artifact://tasks/")
+    assert result["reputation_report"]["score"] == 100.0
     mock_buyer.pay_for_resource.assert_called_once()
+    mock_reputation.record_outcome.assert_called_once()
+
+
+def test_reputation_node_records_success(mock_reputation):
+    state: TaskState = {
+        "selected_provider": {"url": "https://example.com/api", "network": "eip155:84532"},
+        "quote": {"url": "https://example.com/api", "price_usdc": "0.01", "network": "eip155:84532"},
+        "verification_report": {"passed": True},
+    }
+    result = nodes.reputation_node(state)
+    assert result["status"] == "completed"
+    assert result["reputation_report"]["score"] == 100.0
 
 
 def test_verify_node_fails_without_manifest():

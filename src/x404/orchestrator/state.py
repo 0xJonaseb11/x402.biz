@@ -18,4 +18,5 @@ class TaskState(TypedDict, total=False):
     execution_manifest: dict[str, Any] | None
     output_artifact_uri: str | None
     verification_report: dict[str, Any] | None
+    reputation_report: dict[str, Any] | None
     error: str | None
