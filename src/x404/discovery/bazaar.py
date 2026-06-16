@@ -45,4 +45,7 @@ class BazaarClient:
             seen_urls.add(parsed.url)
             candidates.append(parsed)
 
-        return rank_candidates(candidates, budget, preferred_networks)
+        from x404.reputation.enrich import enrich_candidates
+
+        ranked = rank_candidates(candidates, budget, preferred_networks)
+        return enrich_candidates(ranked)

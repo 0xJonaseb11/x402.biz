@@ -71,6 +71,7 @@ def test_runner_persists_completed(monkeypatch, mock_buyer, zero_daily_spend, mo
     assert "task.discovered" in types
     assert "task.provider_selected" in types
     assert "task.payment_settled" in types
+    assert "task.reputation_updated" in types
     assert "task.completed" in types
 
 

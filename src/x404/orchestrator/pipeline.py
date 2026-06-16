@@ -4,4 +4,5 @@ POST_APPROVAL_PIPELINE = (
     "execute_node",
     "verify_node",
     "settle_node",
+    "reputation_node",
 )
