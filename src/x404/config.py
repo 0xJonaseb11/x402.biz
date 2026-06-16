@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     x402_seller_svm_pay_to: str = ""
     x402_seller_research_price: str = "$0.01"
 
+    monitor_spend_alert_usdc: Decimal = Decimal("50")
+
 
 @lru_cache
 def get_settings() -> Settings:
