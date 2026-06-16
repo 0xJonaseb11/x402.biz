@@ -26,6 +26,7 @@ def test_seller_routes_when_enabled(seller_env):
     assert len(config.accepts) == 1
     assert config.extensions is not None
     assert "bazaar" in config.extensions
+    assert config.extensions["bazaar"]["info"]["input"]["method"] == "GET"
 
 
 def test_seller_route_hidden_when_disabled():

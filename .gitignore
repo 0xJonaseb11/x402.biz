@@ -8,9 +8,10 @@ venv/
 !.env.example
 .ENV
 
-# Markdown (README only in repo)
+# Markdown (README + backlog only in repo)
 *.md
 !README.md
+!BACKLOG.md
 
 # Cursor local skills/docs
 .cursor/

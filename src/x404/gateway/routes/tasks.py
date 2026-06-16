@@ -37,6 +37,16 @@ def create_task(body: CreateTaskRequest, background: BackgroundTasks) -> TaskRes
     return TaskResponse.from_row(row)
 
 
+@router.get("", response_model=list[TaskResponse])
+def list_tasks(
+    status: TaskStatus | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+) -> list[TaskResponse]:
+    status_filter = status.value if status is not None else None
+    rows = get_repo().list_recent(limit=limit, status=status_filter)
+    return [TaskResponse.from_row(row) for row in rows]
+
+
 @router.get("/approvals", response_model=list[TaskResponse])
 def list_approval_inbox(limit: int = Query(default=50, ge=1, le=200)) -> list[TaskResponse]:
     rows = get_repo().list_by_status(TaskStatus.AWAITING_APPROVAL, limit=limit)

@@ -6,7 +6,7 @@ from x404.seller.schemas import RESEARCH_OUTPUT_EXAMPLE, RESEARCH_OUTPUT_SCHEMA
 
 
 def build_research_bazaar_extension() -> dict[str, Any]:
-    return declare_discovery_extension(
+    extension = declare_discovery_extension(
         input={"query": "ethereum etf flows"},
         input_schema={
             "type": "object",
@@ -18,3 +18,6 @@ def build_research_bazaar_extension() -> dict[str, Any]:
             schema=RESEARCH_OUTPUT_SCHEMA,
         ),
     )
+    bazaar = extension["bazaar"]
+    bazaar["info"]["input"]["method"] = "GET"
+    return extension

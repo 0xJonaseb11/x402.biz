@@ -69,3 +69,20 @@ class TaskRepository:
             .execute()
         )
         return result.data or []
+
+    def list_recent(
+        self,
+        *,
+        limit: int = 50,
+        status: str | None = None,
+    ) -> list[dict[str, Any]]:
+        query = (
+            self._db.table("tasks")
+            .select("*")
+            .order("created_at", desc=True)
+            .limit(limit)
+        )
+        if status is not None:
+            query = query.eq("status", status)
+        result = query.execute()
+        return result.data or []
