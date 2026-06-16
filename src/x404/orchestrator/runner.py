@@ -2,6 +2,7 @@ import logging
 from typing import Any
 from uuid import UUID
 
+from x404.db.repositories.contracts import ContractRepository
 from x404.db.repositories.payments import PaymentRepository
 from x404.db.repositories.tasks import TaskRepository
 from x404.orchestrator import nodes
@@ -17,9 +18,11 @@ class TaskRunner:
         self,
         repo: TaskRepository | None = None,
         payments: PaymentRepository | None = None,
+        contracts: ContractRepository | None = None,
     ) -> None:
         self._repo = repo or TaskRepository()
         self._payments = payments or PaymentRepository()
+        self._contracts = contracts or ContractRepository()
 
     def run_safe(self, task_id: UUID) -> None:
         try:
@@ -131,6 +134,28 @@ class TaskRunner:
                 "task.provider_selected",
                 {"selected_provider": provider},
             )
+
+        quote = result.get("quote")
+        if quote and provider:
+            try:
+                contract = self._contracts.create_from_quote(
+                    UUID(str(task_id)),
+                    quote,
+                    intent=result.get("intent"),
+                    provider=provider,
+                )
+                self._repo.append_event(
+                    task_id,
+                    "task.contract_signed",
+                    {
+                        "contract_id": contract["id"],
+                        "provider_url": contract["provider_url"],
+                        "price_usdc": str(contract["price_usdc"]),
+                        "network": contract["network"],
+                    },
+                )
+            except Exception:
+                logger.exception("failed to persist contract task_id=%s", task_id)
 
         if result.get("status") == "awaiting_approval":
             self._repo.append_event(

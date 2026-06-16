@@ -14,17 +14,18 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 | [x] | A1 | `feat/phase-a` | `GET /v1/tasks` list with optional `?status=` and `?limit=` |
 | [x] | A2 | `feat/phase-a` | Seller Bazaar extension includes `method: GET` (+ server extension) |
 | [x] | A3 | `feat/phase-a` | Live testnet E2E script validates full lifecycle events |
-| [ ] | A4 | — | Manual run: funded wallets + gateway → task completes on testnet |
+| [x] | A4 | `feat/phase-a` | Manual run: funded wallets + gateway → task completes on testnet |
+| [x] | A5 | `feat/phase-a` | E2E auto-saves JSON payment receipt (`receipts/`, tx hash + explorer link) |
 
-**Exit:** One successful live testnet task end-to-end; task list API ready for UI.
+**Exit:** One successful live testnet task end-to-end; task list API ready for UI. ✅
 
 ### A4 manual checklist
 
-- [ ] `.env` has `SUPABASE_*`, `EVM_PRIVATE_KEY`, `SVM_PRIVATE_KEY`
-- [ ] Gateway running: `uv run uvicorn x404.main:app --host 0.0.0.0 --port 8000`
-- [ ] Optional seller: `X402_PUBLIC_BASE_URL`, `X402_SELLER_*_PAY_TO`
-- [ ] Run: `uv run python scripts/e2e_testnet.py --base-url http://127.0.0.1:8000`
-- [ ] Task status `completed` and lifecycle events present
+- [x] `.env` has `SUPABASE_*`, `EVM_PRIVATE_KEY`, `SVM_PRIVATE_KEY`
+- [x] Gateway running: `uv run uvicorn x404.main:app --host 0.0.0.0 --port 8000`
+- [x] Optional seller: `X402_PUBLIC_BASE_URL`, `X402_SELLER_*_PAY_TO`
+- [x] Run: `uv run python scripts/e2e_testnet.py --network base-sepolia`
+- [x] Task status `completed`, lifecycle events present, receipt JSON saved
 
 ---
 
@@ -32,7 +33,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 | Status | ID | Branch | Deliverable |
 |--------|-----|--------|-------------|
-| [ ] | B1 | `feat/contracts` | Persist negotiated quotes to `contracts` table |
+| [x] | B1 | `feat/contracts` | Persist negotiated quotes to `contracts` table |
 | [ ] | B2 | `feat/discovery+` | Discovery fallbacks: Bazaar catalog, `/.well-known/x402`, `services` registry |
 | [ ] | B3 | `feat/refund` | Refund / compensating action on verification failure |
 | [ ] | B4 | `feat/artifacts` | Real artifact storage (S3) or documented MVP decision |
@@ -84,7 +85,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## PR merge order (current sprint)
 
-1. `feat/phase-a` — backlog + A1 + A2 + A3
-2. Manual A4 validation
-3. Phase B items (order flexible)
+1. ~~`feat/phase-a`~~ — Phase A complete (merge to main)
+2. `feat/contracts` — B1 (merged or on branch)
+3. Phase B remaining (B2–B5, order flexible)
 4. Phase C then Phase D
