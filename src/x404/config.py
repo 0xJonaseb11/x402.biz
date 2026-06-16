@@ -1,4 +1,5 @@
 from functools import lru_cache
+from decimal import Decimal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -26,6 +27,9 @@ class Settings(BaseSettings):
     evm_private_key: str = ""
     svm_private_key: str = ""
     x402_request_timeout: float = 60.0
+
+    spend_level2_auto_approve: bool = True
+    spend_daily_cap_usdc: Decimal = Decimal("1000")
 
 
 @lru_cache
