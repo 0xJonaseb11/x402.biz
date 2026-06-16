@@ -58,3 +58,14 @@ class TaskRepository:
             .execute()
         )
         return result.data or []
+
+    def list_by_status(self, status: str, *, limit: int = 50) -> list[dict[str, Any]]:
+        result = (
+            self._db.table("tasks")
+            .select("*")
+            .eq("status", status)
+            .order("created_at", desc=True)
+            .limit(limit)
+            .execute()
+        )
+        return result.data or []
