@@ -15,6 +15,7 @@ class TaskState(TypedDict, total=False):
     spend_approved: bool
     spend_level: int | None
     approval_required: dict[str, Any] | None
+    execution_manifest: dict[str, Any] | None
     output_artifact_uri: str | None
     verification_report: dict[str, Any] | None
     error: str | None
