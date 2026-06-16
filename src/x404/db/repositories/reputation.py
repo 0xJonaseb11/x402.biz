@@ -1,0 +1,53 @@
+from typing import Any
+
+from x404.db.client import get_supabase
+
+
+class ReputationRepository:
+    def __init__(self) -> None:
+        self._db = get_supabase()
+
+    def get(self, provider_key: str) -> dict[str, Any] | None:
+        result = (
+            self._db.table("reputation")
+            .select("*")
+            .eq("provider_key", provider_key)
+            .maybe_single()
+            .execute()
+        )
+        return result.data
+
+    def get_many(self, provider_keys: list[str]) -> dict[str, dict[str, Any]]:
+        if not provider_keys:
+            return {}
+        result = (
+            self._db.table("reputation")
+            .select("*")
+            .in_("provider_key", provider_keys)
+            .execute()
+        )
+        rows = result.data or []
+        return {row["provider_key"]: row for row in rows}
+
+    def upsert(
+        self,
+        *,
+        provider_key: str,
+        score: float,
+        sample_size: int,
+        networks: list[str],
+        metrics: dict[str, Any],
+    ) -> dict[str, Any]:
+        row = {
+            "provider_key": provider_key,
+            "score": score,
+            "sample_size": sample_size,
+            "networks": networks,
+            "metrics": metrics,
+        }
+        result = (
+            self._db.table("reputation")
+            .upsert(row, on_conflict="provider_key")
+            .execute()
+        )
+        return result.data[0]
