@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from x404.config import get_settings
+from x404.db.repositories.contracts import ContractRepository
 from x404.db.repositories.payments import PaymentRepository
 from x404.db.repositories.tasks import TaskRepository
 from x404.e2e.lifecycle import assert_success_lifecycle
@@ -69,8 +70,14 @@ def test_runner_persists_completed(
     assert payment is not None
     assert payment["tx_signature"] == "tx123"
 
+    contract = ContractRepository().get_by_task(task_id)
+    assert contract is not None
+    assert contract["provider_url"] == candidate.url
+    assert str(contract["price_usdc"]) == f"{candidate.price_usdc:.6f}"
+
     events = repo.list_events(task_id)
     types = {e["event_type"] for e in events}
+    assert "task.contract_signed" in types
     assert_success_lifecycle(types)
 
 

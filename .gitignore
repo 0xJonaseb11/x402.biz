@@ -40,6 +40,7 @@ build/
 .pytest_cache/
 .coverage
 htmlcov/
+receipts/
 
 # Logs
 *.log

@@ -5,11 +5,13 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from pathlib import Path
 
 import httpx
 
 from x404.config import get_settings
 from x404.e2e.lifecycle import assert_success_lifecycle, missing_lifecycle_events
+from x404.e2e.receipt import save_task_receipt
 from x404.networks import BASE_SEPOLIA, DEFAULT_TESTNET_NETWORKS, resolve_networks
 
 
@@ -42,6 +44,16 @@ def main() -> int:
         ),
     )
     parser.add_argument("--timeout", type=float, default=120.0)
+    parser.add_argument(
+        "--receipt-dir",
+        default="receipts",
+        help="Directory for JSON payment receipts on success (default: receipts/)",
+    )
+    parser.add_argument(
+        "--no-receipt",
+        action="store_true",
+        help="Skip writing a receipt file after successful completion",
+    )
     args = parser.parse_args()
 
     preferred_networks = (
@@ -102,6 +114,13 @@ def main() -> int:
             print(f"lifecycle: missing {', '.join(missing)}", file=sys.stderr)
             print(str(exc), file=sys.stderr)
             return 1
+
+        if not args.no_receipt:
+            receipt_path = save_task_receipt(result, Path(args.receipt_dir))
+            tx = (result.get("payment_receipt") or {}).get("tx_signature")
+            print(f"receipt saved: {receipt_path}")
+            if tx:
+                print(f"tx hash: {tx}")
 
     return 0 if result["status"] == "completed" else 1
 

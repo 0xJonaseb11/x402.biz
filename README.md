@@ -89,7 +89,7 @@ uv run python scripts/e2e_testnet.py \
   --timeout 120
 ```
 
-**Pass criteria:** task status `completed` and full lifecycle events printed.
+**Pass criteria:** task status `completed` and full lifecycle events printed. On success, a JSON receipt is saved to `receipts/` (tx hash, network, amount, explorer link, full payment payload). Use `--receipt-dir` or `--no-receipt` to customize.
 
 If Bazaar has no testnet provider for your intent, enable the built-in seller:
 
