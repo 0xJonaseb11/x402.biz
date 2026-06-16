@@ -31,6 +31,12 @@ class Settings(BaseSettings):
     spend_level2_auto_approve: bool = True
     spend_daily_cap_usdc: Decimal = Decimal("1000")
 
+    x402_facilitator_url: str = "https://x402.org/facilitator"
+    x402_public_base_url: str = ""
+    x402_seller_evm_pay_to: str = ""
+    x402_seller_svm_pay_to: str = ""
+    x402_seller_research_price: str = "$0.01"
+
 
 @lru_cache
 def get_settings() -> Settings:
