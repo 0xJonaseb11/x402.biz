@@ -23,22 +23,12 @@ def seller_env(monkeypatch):
 
 
 @pytest.fixture
-def mock_reputation(monkeypatch):
-    from x404.models.reputation import ReputationRecord
+def mock_monitoring(monkeypatch):
+    from x404.models.monitoring import MonitoringReport
 
     agent = MagicMock()
-    agent.record_outcome.return_value = ReputationRecord(
-        provider="https://example.com/deep-research",
-        score=100.0,
-        sample_size=1,
-        networks=["solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64"],
-        metrics={"completed": 1, "failed": 0},
-    )
-    monkeypatch.setattr("x404.reputation.agent.get_reputation_agent", lambda: agent)
-    monkeypatch.setattr(
-        "x404.reputation.enrich.ReputationRepository.get_many",
-        lambda self, keys: {},
-    )
+    agent.analyze_task.return_value = MonitoringReport(task_id="", alerts=[])
+    monkeypatch.setattr("x404.monitoring.agent.get_monitoring_agent", lambda: agent)
     return agent
 
 

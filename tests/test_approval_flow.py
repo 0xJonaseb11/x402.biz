@@ -46,7 +46,7 @@ def test_graph_holds_level3_spend(monkeypatch, expensive_candidate):
     assert result.get("payment_receipt") is None
 
 
-def test_resume_after_approval(monkeypatch, mock_buyer, mock_reputation, expensive_candidate):
+def test_resume_after_approval(monkeypatch, mock_buyer, mock_monitoring, expensive_candidate):
     monkeypatch.setattr(
         "x404.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
         lambda self: Decimal("0"),

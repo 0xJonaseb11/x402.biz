@@ -189,6 +189,23 @@ class TaskRunner:
             if status in ("completed", "failed"):
                 self._repo.append_event(task_id, f"task.{status}", fields)
 
+        self._monitor(task_id, result)
+
+    def _monitor(self, task_id: UUID, result: TaskState) -> None:
+        from x404.monitoring.agent import get_monitoring_agent
+
+        payload = dict(result)
+        payload.setdefault("task_id", str(task_id))
+        report = get_monitoring_agent().analyze_task(payload)
+        if not report.has_alerts:
+            return
+        for alert in report.alerts:
+            self._repo.append_event(
+                task_id,
+                "monitor.alert",
+                {**alert.to_dict(), "task_id": str(task_id)},
+            )
+
 
 def default_preferred_networks() -> list[str]:
     return [
