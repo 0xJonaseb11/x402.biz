@@ -39,7 +39,23 @@ uv run uvicorn x404.main:app --host 0.0.0.0 --port 8000 --reload
 
 Health: `GET /health`
 
-Tasks: `POST /v1/tasks`, `GET /v1/tasks/{task_id}`
+Tasks: `POST /v1/tasks`, `GET /v1/tasks/{task_id}`, `GET /v1/tasks/{task_id}/events`
+
+Approval (when status is `awaiting_approval`):
+
+- `POST /v1/tasks/{task_id}/approve`
+- `POST /v1/tasks/{task_id}/reject` with optional `{"reason": "..."}`
+
+## Spending policy
+
+Configure in `.env`:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `SPEND_LEVEL2_AUTO_APPROVE` | `true` | Auto-approve level 2 spends (10 to 100 USDC) |
+| `SPEND_DAILY_CAP_USDC` | `1000` | Rolling 24h wallet spend cap |
+
+Spend levels: under 10 USDC auto, 10 to 100 policy, over 100 requires human approval via the endpoints above.
 
 ## Layout
 
