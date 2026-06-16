@@ -55,3 +55,17 @@ class PaymentRepository:
             .execute()
         )
         return result.data
+
+    def sum_settled_last_24h(self) -> Decimal:
+        from datetime import UTC, datetime, timedelta
+
+        since = (datetime.now(UTC) - timedelta(hours=24)).isoformat()
+        result = (
+            self._db.table("payments")
+            .select("amount_usdc")
+            .eq("status", "settled")
+            .gte("created_at", since)
+            .execute()
+        )
+        rows = result.data or []
+        return sum((Decimal(str(row["amount_usdc"])) for row in rows), Decimal("0"))

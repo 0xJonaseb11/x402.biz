@@ -12,6 +12,9 @@ class TaskState(TypedDict, total=False):
     quote: dict[str, Any] | None
     payment_receipt: dict[str, Any] | None
     task_output: str | None
+    spend_approved: bool
+    spend_level: int | None
+    approval_required: dict[str, Any] | None
     output_artifact_uri: str | None
     verification_report: dict[str, Any] | None
     error: str | None

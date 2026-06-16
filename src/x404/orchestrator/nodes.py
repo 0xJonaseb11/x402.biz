@@ -6,6 +6,7 @@ from x404.discovery.bazaar import BazaarClient
 from x404.discovery.ranking import select_top
 from x404.orchestrator.state import TaskState
 from x404.payments.buyer import get_buyer
+from x404.policy.spending import evaluate_spend
 
 logger = logging.getLogger(__name__)
 
@@ -78,10 +79,40 @@ def negotiate_node(state: TaskState) -> dict[str, Any]:
     }
 
     return {
-        "status": "procuring",
+        "status": "authorizing",
         "selected_provider": selected.to_dict(),
         "quote": quote,
     }
+
+
+def authorize_node(state: TaskState) -> dict[str, Any]:
+    from x404.db.repositories.payments import PaymentRepository
+
+    quote = state.get("quote")
+    if not quote:
+        return {"status": "failed", "error": "missing quote for authorization"}
+
+    amount = Decimal(quote["price_usdc"])
+    budget = Decimal(state.get("budget_usdc") or "0")
+    if amount > budget:
+        return {"status": "failed", "error": f"quote {amount} exceeds task budget {budget}"}
+
+    daily_spent = PaymentRepository().sum_settled_last_24h()
+    from x404.config import get_settings
+
+    decision = evaluate_spend(amount, daily_spent, get_settings().spend_daily_cap_usdc)
+
+    if not decision.allowed and not decision.needs_human:
+        return {"status": "failed", "error": decision.reason or "spend denied"}
+
+    if decision.needs_human and not state.get("spend_approved"):
+        return {
+            "status": "awaiting_approval",
+            "spend_level": decision.level,
+            "approval_required": decision.to_dict(),
+        }
+
+    return {"status": "procuring", "spend_level": decision.level}
 
 
 def procure_node(state: TaskState) -> dict[str, Any]:
@@ -148,6 +179,15 @@ def route_after_discover(state: TaskState) -> str:
 def route_after_negotiate(state: TaskState) -> str:
     if state.get("status") == "failed":
         return "fail"
+    return "authorize"
+
+
+def route_after_authorize(state: TaskState) -> str:
+    status = state.get("status")
+    if status == "failed":
+        return "fail"
+    if status == "awaiting_approval":
+        return "hold"
     return "procure"
 
 

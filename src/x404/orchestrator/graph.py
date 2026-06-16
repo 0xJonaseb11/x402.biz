@@ -9,6 +9,7 @@ def build_graph():
 
     graph.add_node("discover", nodes.discover_node)
     graph.add_node("negotiate", nodes.negotiate_node)
+    graph.add_node("authorize", nodes.authorize_node)
     graph.add_node("procure", nodes.procure_node)
     graph.add_node("execute", nodes.execute_node)
     graph.add_node("verify", nodes.verify_node)
@@ -21,8 +22,13 @@ def build_graph():
         "fail": "fail",
     })
     graph.add_conditional_edges("negotiate", nodes.route_after_negotiate, {
+        "authorize": "authorize",
+        "fail": "fail",
+    })
+    graph.add_conditional_edges("authorize", nodes.route_after_authorize, {
         "procure": "procure",
         "fail": "fail",
+        "hold": END,
     })
     graph.add_conditional_edges("procure", nodes.route_after_procure, {
         "execute": "execute",

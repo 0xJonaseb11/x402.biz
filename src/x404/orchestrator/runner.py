@@ -5,7 +5,9 @@ from uuid import UUID
 from x404.db.repositories.payments import PaymentRepository
 from x404.db.repositories.tasks import TaskRepository
 from x404.orchestrator.graph import orchestrator
+from x404.orchestrator.pipeline import POST_APPROVAL_PIPELINE
 from x404.orchestrator.state import TaskState
+from x404.orchestrator import nodes
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +26,15 @@ class TaskRunner:
             self.run(task_id)
         except Exception as exc:
             logger.exception("task orchestration failed task_id=%s", task_id)
+            message = str(exc)[:500]
+            self._repo.update(task_id, {"status": "failed", "error": message})
+            self._repo.append_event(task_id, "task.failed", {"error": message})
+
+    def run_safe_approved(self, task_id: UUID) -> None:
+        try:
+            self.resume_approved(task_id)
+        except Exception as exc:
+            logger.exception("task resume failed task_id=%s", task_id)
             message = str(exc)[:500]
             self._repo.update(task_id, {"status": "failed", "error": message})
             self._repo.append_event(task_id, "task.failed", {"error": message})
@@ -47,6 +58,63 @@ class TaskRunner:
         self._persist(task_id, result)
         return result
 
+    def resume_approved(self, task_id: UUID) -> dict[str, Any]:
+        row = self._repo.get(task_id)
+        if row is None:
+            raise ValueError(f"task not found: {task_id}")
+        if row["status"] != "awaiting_approval":
+            raise ValueError(f"task {task_id} is not awaiting approval")
+
+        state = self._state_from_row(row, task_id, spend_approved=True)
+        self._repo.append_event(task_id, "task.approved", {})
+        result = self._run_pipeline(state, POST_APPROVAL_PIPELINE)
+        self._persist(task_id, result)
+        return result
+
+    def reject(self, task_id: UUID, reason: str = "spend rejected") -> dict[str, Any]:
+        row = self._repo.get(task_id)
+        if row is None:
+            raise ValueError(f"task not found: {task_id}")
+        if row["status"] != "awaiting_approval":
+            raise ValueError(f"task {task_id} is not awaiting approval")
+
+        result: TaskState = {
+            **self._state_from_row(row, task_id),
+            "status": "failed",
+            "error": reason[:500],
+        }
+        self._repo.update(task_id, {"status": "failed", "error": reason[:500]})
+        self._repo.append_event(task_id, "task.rejected", {"reason": reason[:500]})
+        self._repo.append_event(task_id, "task.failed", {"error": reason[:500]})
+        return result
+
+    def _state_from_row(
+        self,
+        row: dict[str, Any],
+        task_id: UUID,
+        spend_approved: bool = False,
+    ) -> TaskState:
+        return {
+            "task_id": str(task_id),
+            "status": row["status"],
+            "intent": row["intent"],
+            "budget_usdc": str(row["budget_usdc"]),
+            "preferred_networks": row.get("preferred_networks") or [],
+            "selected_provider": row.get("selected_provider"),
+            "quote": row.get("quote"),
+            "spend_approved": spend_approved,
+        }
+
+    def _run_pipeline(self, state: TaskState, steps: tuple[str, ...]) -> TaskState:
+        current = dict(state)
+        for step in steps:
+            fn = getattr(nodes, step)
+            current.update(fn(current))
+            if current.get("status") == "failed":
+                current.update(nodes.fail_node(current))
+                break
+        return current
+
     def _persist(self, task_id: UUID, result: TaskState) -> None:
         candidates = result.get("candidates")
         if candidates:
@@ -59,6 +127,13 @@ class TaskRunner:
         provider = result.get("selected_provider")
         if provider:
             self._repo.append_event(task_id, "task.provider_selected", {"selected_provider": provider})
+
+        if result.get("status") == "awaiting_approval":
+            self._repo.append_event(
+                task_id,
+                "task.awaiting_approval",
+                result.get("approval_required") or {},
+            )
 
         receipt = result.get("payment_receipt")
         if receipt and result.get("task_id"):
