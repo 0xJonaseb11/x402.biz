@@ -207,11 +207,68 @@ def verify_node(state: TaskState) -> dict[str, Any]:
 
 
 def settle_node(state: TaskState) -> dict[str, Any]:
-    return {"status": "completed"}
+    return {"status": "reputation"}
+
+
+def reputation_node(state: TaskState) -> dict[str, Any]:
+    from decimal import Decimal
+
+    from x404.reputation.agent import get_reputation_agent
+
+    provider = state.get("selected_provider") or {}
+    quote = state.get("quote") or {}
+    url = provider.get("url") or quote.get("url")
+    if not url:
+        return {"status": "completed"}
+
+    verification = state.get("verification_report") or {}
+    price = Decimal(quote.get("price_usdc") or provider.get("price_usdc") or "0")
+    network = quote.get("network") or provider.get("network") or ""
+
+    record = get_reputation_agent().record_outcome(
+        provider_url=url,
+        network=network,
+        success=True,
+        verification_passed=bool(verification.get("passed")),
+        price_usdc=price,
+    )
+    return {"status": "completed", "reputation_report": record.to_dict()}
+
+
+def record_failure_reputation(state: TaskState) -> dict[str, Any] | None:
+    from decimal import Decimal
+
+    from x404.reputation.agent import get_reputation_agent
+
+    provider = state.get("selected_provider") or {}
+    quote = state.get("quote") or {}
+    url = provider.get("url") or quote.get("url")
+    if not url:
+        return None
+
+    verification = state.get("verification_report") or {}
+    price = Decimal(quote.get("price_usdc") or provider.get("price_usdc") or "0")
+    network = quote.get("network") or provider.get("network") or ""
+
+    record = get_reputation_agent().record_outcome(
+        provider_url=url,
+        network=network,
+        success=False,
+        verification_passed=bool(verification.get("passed")),
+        price_usdc=price,
+    )
+    return record.to_dict()
 
 
 def fail_node(state: TaskState) -> dict[str, Any]:
-    return {"status": "failed", "error": state.get("error") or "orchestrator failure"}
+    report = record_failure_reputation(state)
+    result: dict[str, Any] = {
+        "status": "failed",
+        "error": state.get("error") or "orchestrator failure",
+    }
+    if report:
+        result["reputation_report"] = report
+    return result
 
 
 def route_after_discover(state: TaskState) -> str:
