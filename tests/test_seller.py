@@ -19,6 +19,13 @@ def test_run_research_rejects_empty():
         run_research("   ")
 
 
+def test_run_research_default_query():
+    from x404.seller.service import DEFAULT_RESEARCH_QUERY
+
+    result = run_research(DEFAULT_RESEARCH_QUERY)
+    assert result["query"] == DEFAULT_RESEARCH_QUERY
+
+
 def test_seller_routes_when_enabled(seller_env):
     routes = build_seller_routes()
     config = routes["GET /v1/seller/research"]
@@ -29,8 +36,7 @@ def test_seller_routes_when_enabled(seller_env):
     assert config.extensions["bazaar"]["info"]["input"]["method"] == "GET"
 
 
-def test_seller_route_hidden_when_disabled():
-    get_settings.cache_clear()
+def test_seller_route_hidden_when_disabled(seller_disabled):
     client = TestClient(create_app())
     response = client.get("/v1/seller/research", params={"query": "test"})
     assert response.status_code == 404

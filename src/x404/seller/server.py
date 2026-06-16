@@ -12,13 +12,39 @@ SOLANA_DEVNET = "solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64"
 _server: x402ResourceServer | None = None
 
 
+def _use_local_facilitator() -> bool:
+    settings = get_settings()
+    if settings.x402_local_facilitator:
+        return True
+    if settings.app_env != "development":
+        return False
+    has_relayer = bool(settings.evm_facilitator_private_key or settings.evm_private_key)
+    from x404.seller.enable import seller_enabled
+
+    return seller_enabled() and has_relayer
+
+
 def get_resource_server() -> x402ResourceServer:
     global _server
     if _server is not None:
         return _server
 
     settings = get_settings()
-    facilitator = HTTPFacilitatorClient(FacilitatorConfig(url=settings.x402_facilitator_url))
+    if _use_local_facilitator():
+        relayer_key = settings.evm_facilitator_private_key or settings.evm_private_key
+        if not relayer_key:
+            raise RuntimeError(
+                "local facilitator requires EVM_FACILITATOR_PRIVATE_KEY or EVM_PRIVATE_KEY"
+            )
+        from x404.payments.local_facilitator import LocalFacilitatorClient
+
+        facilitator = LocalFacilitatorClient(
+            private_key=relayer_key,
+            rpc_url=settings.base_sepolia_rpc_url,
+        )
+    else:
+        facilitator = HTTPFacilitatorClient(FacilitatorConfig(url=settings.x402_facilitator_url))
+
     server = x402ResourceServer(facilitator)
 
     if settings.x402_seller_evm_pay_to:

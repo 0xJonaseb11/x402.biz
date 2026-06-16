@@ -5,9 +5,7 @@ from x404.main import create_app
 from x404.seller.server import reset_resource_server
 
 
-def test_well_known_empty_when_seller_disabled():
-    get_settings.cache_clear()
-    reset_resource_server()
+def test_well_known_empty_when_seller_disabled(seller_disabled):
     client = TestClient(create_app())
 
     x402 = client.get("/.well-known/x402")

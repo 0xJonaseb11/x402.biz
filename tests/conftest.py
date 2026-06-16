@@ -10,6 +10,18 @@ from x404.seller.server import reset_resource_server
 
 
 @pytest.fixture
+def seller_disabled(monkeypatch):
+    monkeypatch.setenv("X402_PUBLIC_BASE_URL", "")
+    monkeypatch.setenv("X402_SELLER_EVM_PAY_TO", "")
+    monkeypatch.setenv("X402_SELLER_SVM_PAY_TO", "")
+    get_settings.cache_clear()
+    reset_resource_server()
+    yield
+    get_settings.cache_clear()
+    reset_resource_server()
+
+
+@pytest.fixture
 def seller_env(monkeypatch):
     monkeypatch.setenv(
         "X402_SELLER_EVM_PAY_TO",

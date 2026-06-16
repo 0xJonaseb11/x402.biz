@@ -10,6 +10,7 @@ import httpx
 
 from x404.config import get_settings
 from x404.e2e.lifecycle import assert_success_lifecycle, missing_lifecycle_events
+from x404.networks import BASE_SEPOLIA, DEFAULT_TESTNET_NETWORKS, resolve_networks
 
 
 def poll_task(base_url: str, task_id: str, timeout_sec: float = 120.0) -> dict:
@@ -30,24 +31,49 @@ def main() -> int:
     parser.add_argument("--base-url", default=f"http://127.0.0.1:{get_settings().app_port}")
     parser.add_argument("--intent", default="research solana defi trends")
     parser.add_argument("--budget", default="5")
+    parser.add_argument(
+        "--network",
+        action="append",
+        dest="networks",
+        metavar="CAIP2",
+        help=(
+            "Preferred payment network (repeatable). "
+            "Default: Base Sepolia + Solana Devnet. Aliases: base-sepolia, solana-devnet"
+        ),
+    )
     parser.add_argument("--timeout", type=float, default=120.0)
     args = parser.parse_args()
+
+    preferred_networks = (
+        resolve_networks(args.networks) if args.networks else list(DEFAULT_TESTNET_NETWORKS)
+    )
 
     settings = get_settings()
     if not settings.supabase_url or not settings.supabase_service_role_key:
         print("error: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY required", file=sys.stderr)
         return 2
-    if not settings.evm_private_key and not settings.svm_private_key:
-        print(
-            "error: set EVM_PRIVATE_KEY and/or SVM_PRIVATE_KEY for x402 payments",
-            file=sys.stderr,
-        )
+    needs_evm = BASE_SEPOLIA in preferred_networks
+    needs_svm = any(n.startswith("solana:") for n in preferred_networks)
+    if needs_evm and not settings.evm_private_key:
+        print("error: EVM_PRIVATE_KEY required for Base Sepolia payments", file=sys.stderr)
         return 2
+    if needs_svm and not settings.svm_private_key:
+        print("error: SVM_PRIVATE_KEY required for Solana Devnet payments", file=sys.stderr)
+        return 2
+    if not needs_evm and not needs_svm:
+        print("error: no supported networks in --network list", file=sys.stderr)
+        return 2
+
+    print("networks:", ", ".join(preferred_networks))
 
     with httpx.Client(base_url=args.base_url, timeout=30.0) as client:
         created = client.post(
             "/v1/tasks",
-            json={"intent": args.intent, "budget_usdc": args.budget},
+            json={
+                "intent": args.intent,
+                "budget_usdc": args.budget,
+                "preferred_networks": preferred_networks,
+            },
         )
         created.raise_for_status()
         task = created.json()

@@ -1,12 +1,8 @@
 # X404-BIZ
 
-Agent Commerce Network: autonomous agents that discover services, pay via x402, execute work, and settle on EVM or Solana.
+Autonomous agent commerce: discover x402 services, pay on testnet, execute, verify, settle.
 
-## Stack
-
-- Python 3.13, FastAPI, LangGraph
-- Supabase (Postgres)
-- x402 payments (CDP facilitator)
+Python 3.13 · FastAPI · LangGraph · Supabase · x402 (EVM + Solana)
 
 ## Setup
 
@@ -15,68 +11,114 @@ uv sync
 cp .env.example .env
 ```
 
-Set in `.env`:
+Required in `.env`:
 
-- `SUPABASE_URL` (see `.env.example`)
-- `SUPABASE_SERVICE_ROLE_KEY` from Supabase Dashboard → Project Settings → API → `service_role` secret
+| Variable | Purpose |
+|----------|---------|
+| `SUPABASE_URL` | Postgres project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key (Dashboard → API) |
+| `EVM_PRIVATE_KEY` | Base Sepolia buyer wallet |
+| `SVM_PRIVATE_KEY` | Solana Devnet buyer wallet (optional if EVM-only) |
 
-Project ref: `jctfgwrqcwlezgvqywug`
-
-Apply database schema:
+Apply schema:
 
 ```bash
-# Supabase CLI
 supabase db push
-
-# Or run SQL from supabase/migrations/ against your project
+# or run supabase/migrations/01_initial_schema.sql manually
 ```
 
-## Run
+## Networks (testnet only)
+
+Discovery and payments use **testnet** networks only. Mainnet providers are skipped.
+
+| Network | CAIP-2 ID |
+|---------|-----------|
+| Base Sepolia (default EVM) | `eip155:84532` |
+| Solana Devnet | `solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64` |
+
+New tasks default to both unless you pass `preferred_networks` in the API body.
+
+Fund **Base Sepolia USDC** on the buyer wallet (`EVM_PRIVATE_KEY` address) before E2E:
+
+1. Derive address: `cast wallet address --private-key $EVM_PRIVATE_KEY` (or check MetaMask)
+2. Request USDC at [Circle Base Sepolia faucet](https://faucet.circle.com/) — select **Base Sepolia**, not mainnet
+3. Confirm on [Base Sepolia explorer](https://sepolia.basescan.org/) — token `0x036CbD...` (USDC)
+
+The x402 paywall may show a wallet balance from another network; only Base Sepolia USDC counts for `--network base-sepolia`.
+
+Facilitator default: `https://x402.org/facilitator`.
+
+If E2E fails with `invalid_exact_evm_transaction_failed` but `scripts/check_testnet_wallet.py` shows USDC, the public x402.org relayer cannot settle. In **development**, local seller auto-uses an in-process relayer when `EVM_PRIVATE_KEY` is set. Force it explicitly:
+
+```env
+X402_LOCAL_FACILITATOR=true
+```
+
+## Run gateway
 
 ```bash
 uv run uvicorn x404.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Health: `GET /health`
+- Health: `GET /health`
+- Create task: `POST /v1/tasks` — body: `intent`, `budget_usdc`, optional `preferred_networks`
+- Poll: `GET /v1/tasks/{id}`, events: `GET /v1/tasks/{id}/events`
+- Approvals: `GET /v1/tasks/approvals`, `POST /v1/tasks/{id}/approve|reject`
 
-Tasks: `POST /v1/tasks`, `GET /v1/tasks`, `GET /v1/tasks/{task_id}`, `GET /v1/tasks/{task_id}/events`
+## Live E2E (Phase A)
 
-Approval (when status is `awaiting_approval`):
+Terminal 1 — gateway (see above).
 
-- `GET /v1/tasks/approvals` — list tasks pending human approval
-- `POST /v1/tasks/{task_id}/approve`
-- `POST /v1/tasks/{task_id}/reject` with optional `{"reason": "..."}`
+Terminal 2 — run the lifecycle script:
 
-## Spending policy
+```bash
+# Both testnets (default)
+uv run python scripts/e2e_testnet.py
 
-Configure in `.env`:
+# Base Sepolia only
+uv run python scripts/e2e_testnet.py --network base-sepolia
 
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `SPEND_LEVEL2_AUTO_APPROVE` | `true` | Auto-approve level 2 spends (10 to 100 USDC) |
-| `SPEND_DAILY_CAP_USDC` | `1000` | Rolling 24h wallet spend cap |
+# Solana Devnet only
+uv run python scripts/e2e_testnet.py --network solana-devnet
 
-Spend levels: under 10 USDC auto, 10 to 100 policy, over 100 requires human approval via the endpoints above.
+# Custom base URL / intent / timeout
+uv run python scripts/e2e_testnet.py \
+  --base-url http://127.0.0.1:8000 \
+  --intent "research solana defi trends" \
+  --budget 5 \
+  --timeout 120
+```
+
+**Pass criteria:** task status `completed` and full lifecycle events printed.
+
+If Bazaar has no testnet provider for your intent, enable the built-in seller:
+
+```env
+X402_PUBLIC_BASE_URL=http://127.0.0.1:8000
+X402_SELLER_EVM_PAY_TO=<your-base-sepolia-address>
+X402_SELLER_SVM_PAY_TO=<your-solana-devnet-pubkey>   # optional
+```
+
+Restart the gateway after changing seller env vars.
+
+## Tests
+
+```bash
+uv run pytest -q -m "not integration and not e2e_live"
+uv run ruff check .
+```
+
+Integration tests (needs Supabase): `uv run pytest -m integration`
 
 ## Deploy (Render)
 
-The repo includes a `render.yaml` Blueprint and `Dockerfile`. Database is external Supabase (not provisioned by Render).
-
-1. Push `main` and open [Blueprint deploy](https://dashboard.render.com/blueprint/new?repo=https://github.com/0xJonaseb11/x402.biz)
-2. Set secrets marked `sync: false` in the Dashboard (`SUPABASE_*`, wallet keys, optional seller vars)
-3. Set `X402_PUBLIC_BASE_URL` to your Render service URL when enabling the seller
-4. Apply the Blueprint; health check: `GET /health`
-
-Local image smoke test:
-
-```bash
-docker build -t x404-gateway .
-docker run --rm -p 8000:8000 -e PORT=8000 -e SUPABASE_URL= -e SUPABASE_SERVICE_ROLE_KEY= x404-gateway
-```
+Blueprint + Dockerfile in repo. Set `SUPABASE_*`, wallet keys, and `X402_PUBLIC_BASE_URL` in the Dashboard. Health check: `GET /health`.
 
 ## Layout
 
 ```
 src/x404/           application code
+scripts/            e2e_testnet.py
 supabase/migrations database schema
+BACKLOG.md          phase checklist (A–D)
 ```

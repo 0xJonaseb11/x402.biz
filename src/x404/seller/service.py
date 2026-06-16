@@ -1,3 +1,5 @@
+DEFAULT_RESEARCH_QUERY = "general research"
+
 
 def run_research(query: str) -> dict[str, object]:
     cleaned = query.strip()

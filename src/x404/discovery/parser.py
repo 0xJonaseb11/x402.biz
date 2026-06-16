@@ -40,8 +40,9 @@ def pick_accept(
 
     if preferred_networks:
         matched = [a for a in pool if a.get("network") in preferred_networks]
-        if matched:
-            pool = matched
+        if not matched:
+            return None
+        pool = matched
 
     pool.sort(key=lambda a: int(a.get("amount") or 0))
     return pool[0]
