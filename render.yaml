@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: x404-gateway
+    runtime: docker
+    region: oregon
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: EVM_PRIVATE_KEY
+        sync: false
+      - key: SVM_PRIVATE_KEY
+        sync: false
+      - key: X402_FACILITATOR_URL
+        value: https://x402.org/facilitator
+      - key: X402_PUBLIC_BASE_URL
+        sync: false
+      - key: X402_SELLER_EVM_PAY_TO
+        sync: false
+      - key: X402_SELLER_SVM_PAY_TO
+        sync: false
+      - key: SPEND_LEVEL2_AUTO_APPROVE
+        value: "true"
+      - key: SPEND_DAILY_CAP_USDC
+        value: "1000"
+      - key: MONITOR_SPEND_ALERT_USDC
+        value: "50"

@@ -57,6 +57,22 @@ Configure in `.env`:
 
 Spend levels: under 10 USDC auto, 10 to 100 policy, over 100 requires human approval via the endpoints above.
 
+## Deploy (Render)
+
+The repo includes a `render.yaml` Blueprint and `Dockerfile`. Database is external Supabase (not provisioned by Render).
+
+1. Push `main` and open [Blueprint deploy](https://dashboard.render.com/blueprint/new?repo=https://github.com/0xJonaseb11/x402.biz)
+2. Set secrets marked `sync: false` in the Dashboard (`SUPABASE_*`, wallet keys, optional seller vars)
+3. Set `X402_PUBLIC_BASE_URL` to your Render service URL when enabling the seller
+4. Apply the Blueprint; health check: `GET /health`
+
+Local image smoke test:
+
+```bash
+docker build -t x404-gateway .
+docker run --rm -p 8000:8000 -e PORT=8000 -e SUPABASE_URL= -e SUPABASE_SERVICE_ROLE_KEY= x404-gateway
+```
+
 ## Layout
 
 ```
