@@ -51,7 +51,11 @@ def test_graph_reaches_completed(mock_bazaar, mock_buyer, zero_daily_spend, mock
 def test_reputation_node_records_success(mock_reputation):
     state: TaskState = {
         "selected_provider": {"url": "https://example.com/api", "network": "eip155:84532"},
-        "quote": {"url": "https://example.com/api", "price_usdc": "0.01", "network": "eip155:84532"},
+        "quote": {
+            "url": "https://example.com/api",
+            "price_usdc": "0.01",
+            "network": "eip155:84532",
+        },
         "verification_report": {"passed": True},
     }
     result = nodes.reputation_node(state)
@@ -70,7 +74,11 @@ def test_execute_node_builds_manifest():
         "task_id": "task-1",
         "intent": "research",
         "task_output": '{"ok":true}',
-        "quote": {"url": "https://example.com/api", "network": "eip155:84532", "price_usdc": "0.01"},
+        "quote": {
+            "url": "https://example.com/api",
+            "network": "eip155:84532",
+            "price_usdc": "0.01",
+        },
         "selected_provider": {"url": "https://example.com/api"},
     }
     result = nodes.execute_node(state)

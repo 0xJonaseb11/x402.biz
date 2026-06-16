@@ -1,6 +1,5 @@
 from decimal import Decimal
 
-from x404.models.monitoring import MonitorAlert
 from x404.monitoring.context import TaskMonitorContext
 from x404.monitoring.rules import evaluate_alerts
 

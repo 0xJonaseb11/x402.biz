@@ -3,7 +3,7 @@ from typing import Any
 
 from x404.db.repositories.reputation import ReputationRepository
 from x404.models.reputation import ReputationRecord
-from x404.reputation.keys import DEFAULT_SCORE, provider_key
+from x404.reputation.keys import provider_key
 from x404.reputation.scoring import (
     apply_outcome,
     calculate_score,

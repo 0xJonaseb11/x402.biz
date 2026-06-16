@@ -29,7 +29,9 @@ def reputation_from_quality(item: dict[str, Any]) -> float:
     return round(score, 2)
 
 
-def pick_accept(accepts: list[dict[str, Any]], preferred_networks: list[str]) -> dict[str, Any] | None:
+def pick_accept(
+    accepts: list[dict[str, Any]], preferred_networks: list[str]
+) -> dict[str, Any] | None:
     if not accepts:
         return None
 
