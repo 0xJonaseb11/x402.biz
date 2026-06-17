@@ -1,8 +1,6 @@
 from fastapi.testclient import TestClient
 
-from x404.config import get_settings
 from x404.main import create_app
-from x404.seller.server import reset_resource_server
 
 
 def test_well_known_empty_when_seller_disabled(seller_disabled):
