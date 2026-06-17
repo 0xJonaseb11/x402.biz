@@ -35,11 +35,22 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 |--------|-----|--------|-------------|
 | [x] | B1 | `feat/contracts` | Persist negotiated quotes to `contracts` table |
 | [x] | B2 | `feat/discovery+` | Discovery fallbacks: Bazaar catalog, `/.well-known/x402`, `services` registry |
-| [ ] | B3 | `feat/refund` | Refund / compensating action on verification failure |
-| [ ] | B4 | `feat/artifacts` | Real artifact storage (S3) or documented MVP decision |
-| [ ] | B5 | `feat/settle` | Settlement agent: document procure=settle for `exact` or implement explicit settle step |
+| [x] | B3 | `feat/refund` | Refund / compensating action on verification failure |
+| [x] | B4 | `feat/refund` | Real artifact storage (Supabase Storage) + documented MVP fallback |
+| [x] | B5 | `feat/refund` | Settlement: documented procure=settle for `exact` scheme |
 
-**Exit:** Negotiation produces signed quotes; discovery resilient; failure paths compensated.
+**Exit:** Negotiation produces signed quotes; discovery resilient; failure paths compensated. ✅
+
+### Phase B notes
+
+- **B3 refunds:** `exact` settles on-chain at procurement (no escrow), so refunds are
+  recorded as auditable **claims** — payment marked `refund_requested`, `task.refund_requested`
+  event emitted, provider reputation penalized. Real reversal needs seller action.
+- **B4 artifacts:** `ArtifactStore` abstraction. Set `ARTIFACT_BUCKET` to upload outputs to
+  Supabase Storage (S3-compatible) and get a retrievable URL. Without it, a `NullArtifactStore`
+  returns an opaque `artifact://` URI (MVP, content not persisted).
+- **B5 settlement:** for `exact`, verify+settle is atomic with procurement; `settle_node` is the
+  explicit lifecycle checkpoint. Deferred schemes (`upto`, `batch-settlement`) would settle there.
 
 ---
 
@@ -87,6 +98,6 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 1. ~~`feat/phase-a`~~ — Phase A complete (merge to main)
 2. ~~`feat/contracts`~~ — B1 on main via #17
-3. `feat/discovery+` — B2 discovery fallbacks
-4. Phase B remaining (B3–B5)
-4. Phase C then Phase D
+3. ~~`feat/discovery+`~~ — B2 on main via #18
+4. `feat/refund` — B3 refunds + B4 artifacts + B5 settlement docs
+5. Phase C then Phase D

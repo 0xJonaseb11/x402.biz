@@ -48,6 +48,8 @@ class Settings(BaseSettings):
 
     monitor_spend_alert_usdc: Decimal = Decimal("50")
 
+    artifact_bucket: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:

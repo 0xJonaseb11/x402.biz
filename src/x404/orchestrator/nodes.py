@@ -220,6 +220,16 @@ def verify_node(state: TaskState) -> dict[str, Any]:
 
 
 def settle_node(state: TaskState) -> dict[str, Any]:
+    """Finalize settlement.
+
+    For the x402 `exact` scheme, settlement is atomic with procurement: the
+    facilitator verifies and settles on-chain during `procure_node`, and the
+    receipt (tx signature + settlement response) is already persisted via
+    `task.payment_settled`. This node is the explicit settlement checkpoint in
+    the lifecycle; it advances to reputation once payment is confirmed. Deferred
+    schemes (`upto`, `batch-settlement`) would perform the actual settle call
+    here instead.
+    """
     return {"status": "reputation"}
 
 
