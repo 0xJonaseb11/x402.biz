@@ -1,8 +1,11 @@
+import logging
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query
 
+from x404.db.repositories.idempotency import IdempotencyRepository
 from x404.db.repositories.tasks import TaskRepository
+from x404.gateway.auth import Role, require_roles
 from x404.models.task import (
     CreateTaskRequest,
     RejectTaskRequest,
@@ -13,7 +16,13 @@ from x404.models.task import (
 from x404.orchestrator.runner import TaskRunner, default_preferred_networks
 from x404.util.money import normalize_budget
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/v1/tasks", tags=["tasks"])
+
+read_access = require_roles(Role.AGENT, Role.HUMAN)
+agent_access = require_roles(Role.AGENT, Role.HUMAN)
+human_access = require_roles(Role.HUMAN)
 
 
 def get_repo() -> TaskRepository:
@@ -24,20 +33,49 @@ def get_runner() -> TaskRunner:
     return TaskRunner()
 
 
-@router.post("", response_model=TaskResponse, status_code=201)
-def create_task(body: CreateTaskRequest, background: BackgroundTasks) -> TaskResponse:
+def get_idempotency_repo() -> IdempotencyRepository:
+    return IdempotencyRepository()
+
+
+@router.post(
+    "",
+    response_model=TaskResponse,
+    status_code=201,
+    dependencies=[Depends(agent_access)],
+)
+def create_task(
+    body: CreateTaskRequest,
+    background: BackgroundTasks,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+) -> TaskResponse:
     repo = get_repo()
+
+    idem = get_idempotency_repo() if idempotency_key else None
+    if idem and idempotency_key:
+        existing_id = idem.get_task_id(idempotency_key)
+        if existing_id:
+            existing = repo.get(UUID(existing_id))
+            if existing is not None:
+                return TaskResponse.from_row(existing)
+
     networks = body.preferred_networks or default_preferred_networks()
     row = repo.create(
         intent=body.intent,
         budget_usdc=normalize_budget(body.budget_usdc),
         preferred_networks=networks,
     )
+
+    if idem and idempotency_key:
+        try:
+            idem.save(idempotency_key, row["id"])
+        except Exception:
+            logger.exception("failed to persist idempotency key")
+
     background.add_task(get_runner().run_safe, UUID(row["id"]))
     return TaskResponse.from_row(row)
 
 
-@router.get("", response_model=list[TaskResponse])
+@router.get("", response_model=list[TaskResponse], dependencies=[Depends(read_access)])
 def list_tasks(
     status: TaskStatus | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
@@ -47,13 +85,17 @@ def list_tasks(
     return [TaskResponse.from_row(row) for row in rows]
 
 
-@router.get("/approvals", response_model=list[TaskResponse])
+@router.get(
+    "/approvals",
+    response_model=list[TaskResponse],
+    dependencies=[Depends(human_access)],
+)
 def list_approval_inbox(limit: int = Query(default=50, ge=1, le=200)) -> list[TaskResponse]:
     rows = get_repo().list_by_status(TaskStatus.AWAITING_APPROVAL, limit=limit)
     return [TaskResponse.from_row(row) for row in rows]
 
 
-@router.get("/{task_id}", response_model=TaskResponse)
+@router.get("/{task_id}", response_model=TaskResponse, dependencies=[Depends(read_access)])
 def get_task(task_id: UUID) -> TaskResponse:
     row = get_repo().get(task_id)
     if row is None:
@@ -61,7 +103,11 @@ def get_task(task_id: UUID) -> TaskResponse:
     return TaskResponse.from_row(row)
 
 
-@router.get("/{task_id}/events", response_model=list[TaskEventResponse])
+@router.get(
+    "/{task_id}/events",
+    response_model=list[TaskEventResponse],
+    dependencies=[Depends(read_access)],
+)
 def list_task_events(task_id: UUID) -> list[TaskEventResponse]:
     repo = get_repo()
     if repo.get(task_id) is None:
@@ -70,7 +116,11 @@ def list_task_events(task_id: UUID) -> list[TaskEventResponse]:
     return [TaskEventResponse.model_validate(e) for e in events]
 
 
-@router.post("/{task_id}/approve", response_model=TaskResponse)
+@router.post(
+    "/{task_id}/approve",
+    response_model=TaskResponse,
+    dependencies=[Depends(human_access)],
+)
 def approve_task(task_id: UUID, background: BackgroundTasks) -> TaskResponse:
     repo = get_repo()
     row = repo.get(task_id)
@@ -82,7 +132,11 @@ def approve_task(task_id: UUID, background: BackgroundTasks) -> TaskResponse:
     return TaskResponse.from_row(row)
 
 
-@router.post("/{task_id}/reject", response_model=TaskResponse)
+@router.post(
+    "/{task_id}/reject",
+    response_model=TaskResponse,
+    dependencies=[Depends(human_access)],
+)
 def reject_task(task_id: UUID, body: RejectTaskRequest) -> TaskResponse:
     runner = get_runner()
     try:

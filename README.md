@@ -25,7 +25,7 @@ Apply schema:
 
 ```bash
 supabase db push
-# or run supabase/migrations/01_initial_schema.sql manually
+# or run migrations in supabase/migrations/ manually (01_initial_schema.sql, 02_idempotency.sql)
 ```
 
 ## Networks (testnet only)
@@ -65,6 +65,15 @@ uv run uvicorn x404.main:app --host 0.0.0.0 --port 8000 --reload
 - Create task: `POST /v1/tasks` — body: `intent`, `budget_usdc`, optional `preferred_networks`
 - Poll: `GET /v1/tasks/{id}`, events: `GET /v1/tasks/{id}/events`
 - Approvals: `GET /v1/tasks/approvals`, `POST /v1/tasks/{id}/approve|reject`
+
+### Auth (optional)
+
+Set `GATEWAY_{ADMIN,HUMAN,AGENT}_API_KEYS` (comma-separated) to enforce RBAC; send the key in
+the `X-API-Key` header. With no keys set, the gateway runs open (dev mode). Roles: `agent`
+creates/reads, `human` approves/rejects + monitoring, `admin` all. `/health` and `/.well-known/*`
+stay public.
+
+Pass `Idempotency-Key` on `POST /v1/tasks` to safely retry without starting a duplicate paid run.
 
 ## Live E2E (Phase A)
 

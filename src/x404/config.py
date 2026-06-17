@@ -50,6 +50,11 @@ class Settings(BaseSettings):
 
     artifact_bucket: str = ""
 
+    gateway_admin_api_keys: str = ""
+    gateway_human_api_keys: str = ""
+    gateway_agent_api_keys: str = ""
+    cors_allow_origins: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:

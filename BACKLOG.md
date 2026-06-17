@@ -58,11 +58,20 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 | Status | ID | Branch | Deliverable |
 |--------|-----|--------|-------------|
-| [ ] | C1 | `feat/auth` | API key or simple RBAC for human vs agent routes |
-| [ ] | C2 | `feat/cors` | CORS for local Vite dev server |
-| [ ] | C3 | `feat/idempotency` | `Idempotency-Key` on spend/settle POSTs |
+| [x] | C1 | `feat/gateway-hardening` | API key RBAC (admin/human/agent) on task + monitoring routes |
+| [x] | C2 | `feat/gateway-hardening` | CORS for local Vite dev server |
+| [x] | C3 | `feat/gateway-hardening` | `Idempotency-Key` on `POST /v1/tasks` |
 
-**Exit:** Gateway safe to expose to a deployed static UI.
+**Exit:** Gateway safe to expose to a deployed static UI. ✅
+
+### Phase C notes
+
+- **C1 auth:** opt-in API keys via `GATEWAY_{ADMIN,HUMAN,AGENT}_API_KEYS` and `X-API-Key`
+  header. No keys configured → open (dev mode), so local E2E/tests work unchanged. Agents
+  create/read; humans approve/reject + monitoring; admin = all. `/health` + `/.well-known/*` public.
+- **C2 cors:** `CORS_ALLOW_ORIGINS` (comma-separated); defaults to Vite ports (5173) in development.
+- **C3 idempotency:** optional `Idempotency-Key` header on task creation dedupes the paid
+  pipeline; repeats return the original task. Backed by `idempotency_keys` table (migration 02).
 
 ---
 
@@ -100,4 +109,5 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 2. ~~`feat/contracts`~~ — B1 on main via #17
 3. ~~`feat/discovery+`~~ — B2 on main via #18
 4. `feat/refund` — B3 refunds + B4 artifacts + B5 settlement docs
-5. Phase C then Phase D
+5. `feat/gateway-hardening` — C1 auth + C2 CORS + C3 idempotency
+6. Phase D (dashboard)
