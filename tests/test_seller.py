@@ -1,7 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from x404.config import get_settings
 from x404.main import create_app
 from x404.seller.routes_config import build_seller_routes
 from x404.seller.service import run_research
