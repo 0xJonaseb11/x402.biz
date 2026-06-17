@@ -197,6 +197,8 @@ class TaskRunner:
             event = "task.verified" if verification.get("passed") else "task.verification_failed"
             self._repo.append_event(task_id, event, verification)
 
+        self._handle_refund(task_id, result)
+
         reputation = result.get("reputation_report")
         if reputation:
             self._repo.append_event(task_id, "task.reputation_updated", reputation)
@@ -222,6 +224,26 @@ class TaskRunner:
                 self._repo.append_event(task_id, f"task.{status}", fields)
 
         self._monitor(task_id, result)
+
+    def _handle_refund(self, task_id: UUID, result: TaskState) -> None:
+        from x404.payments.refund import build_refund_claim, evaluate_refund
+
+        decision = evaluate_refund(dict(result))
+        if not decision.refund:
+            return
+
+        reason = decision.reason or "compensating_action"
+        try:
+            payment = self._payments.mark_refund_requested(UUID(str(task_id)), reason)
+        except Exception:
+            logger.exception("failed to mark refund task_id=%s", task_id)
+            return
+
+        if payment is None:
+            return
+
+        claim = build_refund_claim(task_id, result.get("payment_receipt") or {}, reason)
+        self._repo.append_event(task_id, "task.refund_requested", claim)
 
     def _monitor(self, task_id: UUID, result: TaskState) -> None:
         from x404.monitoring.agent import get_monitoring_agent

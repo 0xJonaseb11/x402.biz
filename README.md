@@ -19,6 +19,7 @@ Required in `.env`:
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role key (Dashboard → API) |
 | `EVM_PRIVATE_KEY` | Base Sepolia buyer wallet |
 | `SVM_PRIVATE_KEY` | Solana Devnet buyer wallet (optional if EVM-only) |
+| `ARTIFACT_BUCKET` | Supabase Storage bucket for execution outputs (optional; falls back to opaque `artifact://` URIs) |
 
 Apply schema:
 

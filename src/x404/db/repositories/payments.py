@@ -44,6 +44,33 @@ class PaymentRepository:
 
         return payment
 
+    def mark_refund_requested(
+        self,
+        task_id: UUID,
+        reason: str,
+    ) -> dict[str, Any] | None:
+        result = (
+            self._db.table("payments")
+            .update({"status": "refund_requested"})
+            .eq("task_id", str(task_id))
+            .eq("status", "settled")
+            .execute()
+        )
+        rows = (result.data if result is not None else None) or []
+        if not rows:
+            return None
+
+        payment = rows[0]
+        self._db.table("transactions").insert(
+            {
+                "payment_id": payment["id"],
+                "network": payment.get("network", ""),
+                "tx_signature": payment.get("tx_signature") or "",
+                "metadata": {"source": "refund_claim", "reason": reason},
+            }
+        ).execute()
+        return payment
+
     def get_by_task(self, task_id: UUID) -> dict[str, Any] | None:
         result = (
             self._db.table("payments")

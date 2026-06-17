@@ -24,6 +24,16 @@ class ExecutionResult:
 
 
 class ExecutionRunner:
+    def __init__(self, store: Any | None = None) -> None:
+        self._store = store
+
+    def _artifact_store(self) -> Any:
+        if self._store is None:
+            from x404.storage.artifacts import get_artifact_store
+
+            self._store = get_artifact_store()
+        return self._store
+
     def run(
         self,
         *,
@@ -52,7 +62,17 @@ class ExecutionRunner:
             content_hash=digest,
             output_bytes=len(output_body.encode("utf-8")),
         )
-        artifact_uri = f"artifact://tasks/{task_id}/{digest[:16]}"
+
+        key = f"tasks/{task_id}/{digest[:16]}.json"
+        try:
+            artifact_uri = self._artifact_store().put(
+                key=key,
+                content=output_body.encode("utf-8"),
+                content_type="application/json",
+            )
+        except Exception as exc:
+            return ExecutionResult(ok=False, error=f"artifact storage failed: {exc}"[:500])
+
         return ExecutionResult(ok=True, artifact_uri=artifact_uri, manifest=manifest)
 
 
