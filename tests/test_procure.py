@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 
-from x404.orchestrator import nodes
-from x404.payments.models import PaidResourceResult
+from x402biz.orchestrator import nodes
+from x402biz.payments.models import PaidResourceResult
 
 
 def test_procure_node_success(monkeypatch, zero_daily_spend):

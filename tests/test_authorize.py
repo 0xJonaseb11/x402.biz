@@ -2,13 +2,13 @@ from decimal import Decimal
 
 import pytest
 
-from x404.orchestrator import nodes
+from x402biz.orchestrator import nodes
 
 
 @pytest.fixture
 def zero_daily_spend(monkeypatch):
     monkeypatch.setattr(
-        "x404.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
+        "x402biz.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
         lambda self: Decimal("0"),
     )
 

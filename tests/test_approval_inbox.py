@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 
-from x404.main import create_app
+from x402biz.main import create_app
 
 
 def test_list_approval_inbox(monkeypatch):
@@ -19,7 +19,7 @@ def test_list_approval_inbox(monkeypatch):
         }
     ]
     monkeypatch.setattr(
-        "x404.gateway.routes.tasks.get_repo",
+        "x402biz.gateway.routes.tasks.get_repo",
         lambda: repo,
     )
 
@@ -36,7 +36,7 @@ def test_list_approval_inbox(monkeypatch):
 def test_list_approval_inbox_respects_limit(monkeypatch):
     repo = MagicMock()
     repo.list_by_status.return_value = []
-    monkeypatch.setattr("x404.gateway.routes.tasks.get_repo", lambda: repo)
+    monkeypatch.setattr("x402biz.gateway.routes.tasks.get_repo", lambda: repo)
 
     client = TestClient(create_app())
     response = client.get("/v1/tasks/approvals?limit=10")

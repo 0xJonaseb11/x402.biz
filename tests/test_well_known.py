@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from x404.main import create_app
+from x402biz.main import create_app
 
 
 def test_well_known_empty_when_seller_disabled(seller_disabled):

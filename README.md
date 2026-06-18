@@ -58,7 +58,7 @@ X402_LOCAL_FACILITATOR=true
 ## Run gateway
 
 ```bash
-uv run uvicorn x404.main:app --host 0.0.0.0 --port 8000 --reload
+uv run uvicorn x402biz.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 - Health: `GET /health`
@@ -127,7 +127,7 @@ Blueprint + Dockerfile in repo. Set `SUPABASE_*`, wallet keys, and `X402_PUBLIC_
 ## Layout
 
 ```
-src/x404/           application code
+src/x402biz/           application code
 scripts/            e2e_testnet.py
 supabase/migrations database schema
 BACKLOG.md          phase checklist (A–D)

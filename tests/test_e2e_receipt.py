@@ -1,4 +1,9 @@
-from x404.e2e.receipt import build_task_receipt, explorer_url, receipt_filename, save_task_receipt
+from x402biz.e2e.receipt import (
+    build_task_receipt,
+    explorer_url,
+    receipt_filename,
+    save_task_receipt,
+)
 
 
 def test_build_task_receipt_includes_tx_and_explorer():

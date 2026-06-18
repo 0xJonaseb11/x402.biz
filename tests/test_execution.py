@@ -1,6 +1,6 @@
-from x404.execution.hashing import content_hash
-from x404.execution.runner import ExecutionRunner
-from x404.storage.artifacts import NullArtifactStore
+from x402biz.execution.hashing import content_hash
+from x402biz.execution.runner import ExecutionRunner
+from x402biz.storage.artifacts import NullArtifactStore
 
 
 def test_content_hash_stable():

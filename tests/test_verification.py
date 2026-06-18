@@ -1,6 +1,6 @@
-from x404.execution.hashing import content_hash
-from x404.execution.runner import ExecutionRunner
-from x404.verification.validator import VerificationValidator
+from x402biz.execution.hashing import content_hash
+from x402biz.execution.runner import ExecutionRunner
+from x402biz.verification.validator import VerificationValidator
 
 
 def _manifest_for(body: str, task_id: str = "task-1") -> dict:
