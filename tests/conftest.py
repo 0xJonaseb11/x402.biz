@@ -9,6 +9,30 @@ from x402_biz.payments.models import PaidResourceResult
 from x402_biz.seller.server import reset_resource_server
 
 
+@pytest.fixture(autouse=True)
+def unit_test_supabase(request, monkeypatch):
+    """Unit tests must not require live Supabase credentials (CI has no .env)."""
+    if request.node.get_closest_marker("integration") or request.node.get_closest_marker(
+        "e2e_live"
+    ):
+        yield
+        return
+
+    from x402_biz.db import client as db_client
+
+    monkeypatch.setenv("SUPABASE_URL", "https://test.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key")
+    get_settings.cache_clear()
+    if hasattr(db_client.get_supabase, "cache_clear"):
+        db_client.get_supabase.cache_clear()
+    mock_client = MagicMock(name="supabase_client")
+    monkeypatch.setattr(db_client, "create_client", lambda *_a, **_k: mock_client)
+    yield
+    get_settings.cache_clear()
+    if hasattr(db_client.get_supabase, "cache_clear"):
+        db_client.get_supabase.cache_clear()
+
+
 @pytest.fixture
 def seller_disabled(monkeypatch):
     monkeypatch.setenv("X402_PUBLIC_BASE_URL", "")
