@@ -1,7 +1,7 @@
 from decimal import Decimal
 
-from x404.monitoring.context import TaskMonitorContext
-from x404.monitoring.rules import evaluate_alerts
+from x402biz.monitoring.context import TaskMonitorContext
+from x402biz.monitoring.rules import evaluate_alerts
 
 
 def test_no_alerts_on_clean_completion():
@@ -65,7 +65,7 @@ def test_monitoring_agent_analyze():
         def sum_settled_last_24h(self):
             return Decimal("900")
 
-    from x404.monitoring.agent import MonitoringAgent
+    from x402biz.monitoring.agent import MonitoringAgent
 
     report = MonitoringAgent(FakePayments()).analyze_task(
         {

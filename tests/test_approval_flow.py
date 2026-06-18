@@ -4,10 +4,10 @@ from uuid import UUID
 
 import pytest
 
-from x404.models.discovery import ServiceCandidate
-from x404.orchestrator import nodes as orchestrator_nodes
-from x404.orchestrator.graph import build_graph
-from x404.orchestrator.runner import TaskRunner
+from x402biz.models.discovery import ServiceCandidate
+from x402biz.orchestrator import nodes as orchestrator_nodes
+from x402biz.orchestrator.graph import build_graph
+from x402biz.orchestrator.runner import TaskRunner
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ def test_graph_holds_level3_spend(monkeypatch, expensive_candidate):
     bazaar.search.return_value = [expensive_candidate]
     monkeypatch.setattr(orchestrator_nodes, "get_bazaar", lambda: bazaar)
     monkeypatch.setattr(
-        "x404.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
+        "x402biz.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
         lambda self: Decimal("0"),
     )
 
@@ -50,7 +50,7 @@ def test_resume_after_approval(
     monkeypatch, mock_buyer, mock_monitoring, mock_reputation, expensive_candidate
 ):
     monkeypatch.setattr(
-        "x404.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
+        "x402biz.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
         lambda self: Decimal("0"),
     )
     repo = MagicMock()

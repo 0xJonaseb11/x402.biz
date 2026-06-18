@@ -1,7 +1,7 @@
 import pytest
 
-from x404.config import get_settings
-from x404.discovery.bazaar import BazaarClient
+from x402biz.config import get_settings
+from x402biz.discovery.bazaar import BazaarClient
 
 pytestmark = pytest.mark.integration
 

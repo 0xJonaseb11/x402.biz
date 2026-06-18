@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: x404-gateway
+    name: x402biz-gateway
     runtime: docker
     region: oregon
     plan: free
