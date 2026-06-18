@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 
-from x402biz.main import create_app
+from x402_biz.main import create_app
 
 
 def test_list_tasks(monkeypatch):
@@ -23,7 +23,7 @@ def test_list_tasks(monkeypatch):
             "preferred_networks": [],
         },
     ]
-    monkeypatch.setattr("x402biz.gateway.routes.tasks.get_repo", lambda: repo)
+    monkeypatch.setattr("x402_biz.gateway.routes.tasks.get_repo", lambda: repo)
 
     client = TestClient(create_app())
     response = client.get("/v1/tasks")
@@ -37,7 +37,7 @@ def test_list_tasks(monkeypatch):
 def test_list_tasks_filters_status(monkeypatch):
     repo = MagicMock()
     repo.list_recent.return_value = []
-    monkeypatch.setattr("x402biz.gateway.routes.tasks.get_repo", lambda: repo)
+    monkeypatch.setattr("x402_biz.gateway.routes.tasks.get_repo", lambda: repo)
 
     client = TestClient(create_app())
     response = client.get("/v1/tasks?status=awaiting_approval&limit=10")

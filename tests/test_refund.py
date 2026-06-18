@@ -1,8 +1,8 @@
 from unittest.mock import MagicMock
 from uuid import UUID
 
-from x402biz.orchestrator.runner import TaskRunner
-from x402biz.payments.refund import (
+from x402_biz.orchestrator.runner import TaskRunner
+from x402_biz.payments.refund import (
     REASON_VERIFICATION_FAILED,
     build_refund_claim,
     evaluate_refund,

@@ -1,4 +1,4 @@
-from x402biz.e2e.lifecycle import assert_success_lifecycle, missing_lifecycle_events
+from x402_biz.e2e.lifecycle import assert_success_lifecycle, missing_lifecycle_events
 
 
 def test_missing_lifecycle_events():

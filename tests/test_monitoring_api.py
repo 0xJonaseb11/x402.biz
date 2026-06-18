@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 
-from x402biz.main import create_app
+from x402_biz.main import create_app
 
 
 def test_list_monitor_alerts(monkeypatch):
@@ -21,7 +21,7 @@ def test_list_monitor_alerts(monkeypatch):
         }
     ]
     monkeypatch.setattr(
-        "x402biz.gateway.routes.monitoring.get_monitoring_repo",
+        "x402_biz.gateway.routes.monitoring.get_monitoring_repo",
         lambda: repo,
     )
 

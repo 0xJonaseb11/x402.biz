@@ -1,8 +1,8 @@
 from decimal import Decimal
 
-from x402biz.reputation.agent import ReputationAgent
-from x402biz.reputation.keys import DEFAULT_SCORE
-from x402biz.reputation.scoring import apply_outcome, calculate_score, initial_metrics
+from x402_biz.reputation.agent import ReputationAgent
+from x402_biz.reputation.keys import DEFAULT_SCORE
+from x402_biz.reputation.scoring import apply_outcome, calculate_score, initial_metrics
 
 
 def test_calculate_score_neutral_when_empty():

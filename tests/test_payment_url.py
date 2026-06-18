@@ -1,4 +1,4 @@
-from x402biz.payments.url import build_procurement_url, payment_failure_detail
+from x402_biz.payments.url import build_procurement_url, payment_failure_detail
 
 
 def test_build_procurement_url_adds_query():

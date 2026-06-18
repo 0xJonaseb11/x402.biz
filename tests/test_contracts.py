@@ -2,8 +2,8 @@ from decimal import Decimal
 from unittest.mock import MagicMock
 from uuid import UUID
 
-from x402biz.db.repositories.contracts import ContractRepository
-from x402biz.orchestrator.runner import TaskRunner
+from x402_biz.db.repositories.contracts import ContractRepository
+from x402_biz.orchestrator.runner import TaskRunner
 
 
 def _mock_contract_lookup(db: MagicMock, *, data: dict | None) -> None:

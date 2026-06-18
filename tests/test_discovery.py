@@ -1,7 +1,7 @@
 from decimal import Decimal
 
-from x402biz.discovery.parser import parse_amount_usdc, parse_resource, pick_accept
-from x402biz.discovery.ranking import rank_candidates, select_top
+from x402_biz.discovery.parser import parse_amount_usdc, parse_resource, pick_accept
+from x402_biz.discovery.ranking import rank_candidates, select_top
 
 BAZAAR_FIXTURE = {
     "resources": [
@@ -119,7 +119,7 @@ def test_parse_resource_skips_mainnet_only_provider():
 
 
 def test_local_seller_candidates_base_sepolia(seller_env):
-    from x402biz.discovery.local import local_seller_candidates
+    from x402_biz.discovery.local import local_seller_candidates
 
     candidates = local_seller_candidates(["eip155:84532"])
     assert len(candidates) == 1
@@ -128,6 +128,6 @@ def test_local_seller_candidates_base_sepolia(seller_env):
 
 
 def test_local_seller_hidden_when_disabled(seller_disabled):
-    from x402biz.discovery.local import local_seller_candidates
+    from x402_biz.discovery.local import local_seller_candidates
 
     assert local_seller_candidates(["eip155:84532"]) == []

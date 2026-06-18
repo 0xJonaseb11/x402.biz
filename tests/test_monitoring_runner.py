@@ -1,8 +1,8 @@
 from unittest.mock import MagicMock
 from uuid import UUID
 
-from x402biz.models.monitoring import MonitorAlert, MonitoringReport
-from x402biz.orchestrator.runner import TaskRunner
+from x402_biz.models.monitoring import MonitorAlert, MonitoringReport
+from x402_biz.orchestrator.runner import TaskRunner
 
 
 def test_runner_emits_monitor_alerts(monkeypatch):
@@ -28,9 +28,9 @@ def test_runner_emits_monitor_alerts(monkeypatch):
             )
         ],
     )
-    monkeypatch.setattr("x402biz.monitoring.agent.get_monitoring_agent", lambda: agent)
+    monkeypatch.setattr("x402_biz.monitoring.agent.get_monitoring_agent", lambda: agent)
     monkeypatch.setattr(
-        "x402biz.orchestrator.graph.orchestrator.invoke",
+        "x402_biz.orchestrator.graph.orchestrator.invoke",
         lambda state: {"status": "failed", "error": "boom", "task_id": str(task_id)},
     )
 

@@ -3,11 +3,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from x402biz.models.discovery import ServiceCandidate
-from x402biz.orchestrator import nodes
-from x402biz.orchestrator.graph import build_graph
-from x402biz.orchestrator.state import TaskState
-from x402biz.util.money import normalize_budget
+from x402_biz.models.discovery import ServiceCandidate
+from x402_biz.orchestrator import nodes
+from x402_biz.orchestrator.graph import build_graph
+from x402_biz.orchestrator.state import TaskState
+from x402_biz.util.money import normalize_budget
 
 
 @pytest.fixture

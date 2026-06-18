@@ -5,14 +5,14 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from x402biz.config import get_settings
-from x402biz.db.repositories.contracts import ContractRepository
-from x402biz.db.repositories.payments import PaymentRepository
-from x402biz.db.repositories.tasks import TaskRepository
-from x402biz.e2e.lifecycle import assert_success_lifecycle
-from x402biz.main import app
-from x402biz.models.discovery import ServiceCandidate
-from x402biz.orchestrator.runner import TaskRunner
+from x402_biz.config import get_settings
+from x402_biz.db.repositories.contracts import ContractRepository
+from x402_biz.db.repositories.payments import PaymentRepository
+from x402_biz.db.repositories.tasks import TaskRepository
+from x402_biz.e2e.lifecycle import assert_success_lifecycle
+from x402_biz.main import app
+from x402_biz.models.discovery import ServiceCandidate
+from x402_biz.orchestrator.runner import TaskRunner
 
 pytestmark = pytest.mark.integration
 
@@ -52,7 +52,7 @@ def test_runner_persists_completed(
     )
     bazaar = MagicMock()
     bazaar.search.return_value = [candidate]
-    monkeypatch.setattr("x402biz.orchestrator.nodes.get_bazaar", lambda: bazaar)
+    monkeypatch.setattr("x402_biz.orchestrator.nodes.get_bazaar", lambda: bazaar)
 
     repo = TaskRepository()
     row = repo.create("integration runner test", Decimal("3"), [])
@@ -114,7 +114,7 @@ def test_api_create_task_persists_and_completes(
     )
     bazaar = MagicMock()
     bazaar.search.return_value = [candidate]
-    monkeypatch.setattr("x402biz.orchestrator.nodes.get_bazaar", lambda: bazaar)
+    monkeypatch.setattr("x402_biz.orchestrator.nodes.get_bazaar", lambda: bazaar)
 
     client = TestClient(app)
     response = client.post(

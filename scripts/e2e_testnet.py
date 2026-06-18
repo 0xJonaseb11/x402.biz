@@ -9,10 +9,10 @@ from pathlib import Path
 
 import httpx
 
-from x402biz.config import get_settings
-from x402biz.e2e.lifecycle import assert_success_lifecycle, missing_lifecycle_events
-from x402biz.e2e.receipt import save_task_receipt
-from x402biz.networks import BASE_SEPOLIA, DEFAULT_TESTNET_NETWORKS, resolve_networks
+from x402_biz.config import get_settings
+from x402_biz.e2e.lifecycle import assert_success_lifecycle, missing_lifecycle_events
+from x402_biz.e2e.receipt import save_task_receipt
+from x402_biz.networks import BASE_SEPOLIA, DEFAULT_TESTNET_NETWORKS, resolve_networks
 
 
 def poll_task(base_url: str, task_id: str, timeout_sec: float = 120.0) -> dict:

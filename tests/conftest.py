@@ -3,10 +3,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from x402biz.config import get_settings
-from x402biz.models.reputation import ReputationRecord
-from x402biz.payments.models import PaidResourceResult
-from x402biz.seller.server import reset_resource_server
+from x402_biz.config import get_settings
+from x402_biz.models.reputation import ReputationRecord
+from x402_biz.payments.models import PaidResourceResult
+from x402_biz.seller.server import reset_resource_server
 
 
 @pytest.fixture
@@ -37,18 +37,18 @@ def seller_env(monkeypatch):
 
 @pytest.fixture
 def mock_monitoring(monkeypatch):
-    from x402biz.models.monitoring import MonitoringReport
+    from x402_biz.models.monitoring import MonitoringReport
 
     agent = MagicMock()
     agent.analyze_task.return_value = MonitoringReport(task_id="", alerts=[])
-    monkeypatch.setattr("x402biz.monitoring.agent.get_monitoring_agent", lambda: agent)
+    monkeypatch.setattr("x402_biz.monitoring.agent.get_monitoring_agent", lambda: agent)
     return agent
 
 
 @pytest.fixture
 def zero_daily_spend(monkeypatch):
     monkeypatch.setattr(
-        "x402biz.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
+        "x402_biz.db.repositories.payments.PaymentRepository.sum_settled_last_24h",
         lambda self: Decimal("0"),
     )
 
@@ -63,7 +63,7 @@ def mock_reputation(monkeypatch):
         networks=["solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64"],
     )
     agent.blend_score.side_effect = lambda _url, catalog_score: catalog_score
-    monkeypatch.setattr("x402biz.reputation.agent.get_reputation_agent", lambda: agent)
+    monkeypatch.setattr("x402_biz.reputation.agent.get_reputation_agent", lambda: agent)
     return agent
 
 
@@ -84,5 +84,5 @@ def mock_buyer(monkeypatch):
             "network": "solana:EtWTRABZaYq6iMfeYKouRu166qD8XyW1x9BqdK9bWf64",
         },
     )
-    monkeypatch.setattr("x402biz.orchestrator.nodes.get_buyer", lambda: buyer)
+    monkeypatch.setattr("x402_biz.orchestrator.nodes.get_buyer", lambda: buyer)
     return buyer
