@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock
 
-from x402biz.storage.artifacts import (
+from x402_biz.storage.artifacts import (
     NullArtifactStore,
     SupabaseStorageArtifactStore,
 )
@@ -18,7 +18,7 @@ def test_supabase_store_uploads_and_returns_url(monkeypatch):
     supabase = MagicMock()
     supabase.storage.from_.return_value = bucket_api
 
-    monkeypatch.setattr("x402biz.db.client.get_supabase", lambda: supabase)
+    monkeypatch.setattr("x402_biz.db.client.get_supabase", lambda: supabase)
 
     store = SupabaseStorageArtifactStore("artifacts")
     uri = store.put(key="tasks/abc/123.json", content=b'{"x":1}')

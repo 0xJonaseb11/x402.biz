@@ -1,4 +1,4 @@
-from x402biz.e2e.receipt import (
+from x402_biz.e2e.receipt import (
     build_task_receipt,
     explorer_url,
     receipt_filename,

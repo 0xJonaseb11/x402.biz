@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from x402biz.policy.spending import classify_amount, evaluate_spend
+from x402_biz.policy.spending import classify_amount, evaluate_spend
 
 
 def test_classify_level1():

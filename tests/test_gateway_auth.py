@@ -4,10 +4,10 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from x402biz.gateway import auth
-from x402biz.gateway.auth import Role
-from x402biz.gateway.routes import tasks as tasks_routes
-from x402biz.main import create_app
+from x402_biz.gateway import auth
+from x402_biz.gateway.auth import Role
+from x402_biz.gateway.routes import tasks as tasks_routes
+from x402_biz.main import create_app
 
 
 @pytest.fixture

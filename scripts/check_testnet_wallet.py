@@ -7,8 +7,8 @@ import sys
 import httpx
 from eth_account import Account
 
-from x402biz.config import get_settings
-from x402biz.networks import BASE_SEPOLIA
+from x402_biz.config import get_settings
+from x402_biz.networks import BASE_SEPOLIA
 
 # Official Circle USDC on Base Sepolia (EIP-3009 / x402 exact scheme).
 BASE_SEPOLIA_USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"

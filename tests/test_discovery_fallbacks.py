@@ -3,11 +3,11 @@ from unittest.mock import MagicMock
 
 import httpx
 
-from x402biz.db.repositories.services import ServiceRepository
-from x402biz.discovery.bazaar import BazaarClient
-from x402biz.discovery.parser import catalog_item_matches_query, parse_manifest_resource
-from x402biz.discovery.well_known import manifest_candidates, origin_from_url, origins_from_urls
-from x402biz.models.discovery import ServiceCandidate
+from x402_biz.db.repositories.services import ServiceRepository
+from x402_biz.discovery.bazaar import BazaarClient
+from x402_biz.discovery.parser import catalog_item_matches_query, parse_manifest_resource
+from x402_biz.discovery.well_known import manifest_candidates, origin_from_url, origins_from_urls
+from x402_biz.models.discovery import ServiceCandidate
 
 CATALOG_FIXTURE = {
     "resources": [

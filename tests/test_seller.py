@@ -1,9 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from x402biz.main import create_app
-from x402biz.seller.routes_config import build_seller_routes
-from x402biz.seller.service import run_research
+from x402_biz.main import create_app
+from x402_biz.seller.routes_config import build_seller_routes
+from x402_biz.seller.service import run_research
 
 
 def test_run_research():
@@ -19,7 +19,7 @@ def test_run_research_rejects_empty():
 
 
 def test_run_research_default_query():
-    from x402biz.seller.service import DEFAULT_RESEARCH_QUERY
+    from x402_biz.seller.service import DEFAULT_RESEARCH_QUERY
 
     result = run_research(DEFAULT_RESEARCH_QUERY)
     assert result["query"] == DEFAULT_RESEARCH_QUERY

@@ -1,4 +1,4 @@
-# X404-BIZ Backlog
+# 402-BIZ Backlog
 
 Living checklist for backend completion before the local monitoring dashboard.
 Update status as PRs merge. Goal: **Phase A done** before any frontend work.
@@ -22,7 +22,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 ### A4 manual checklist
 
 - [x] `.env` has `SUPABASE_*`, `EVM_PRIVATE_KEY`, `SVM_PRIVATE_KEY`
-- [x] Gateway running: `uv run uvicorn x402biz.main:app --host 0.0.0.0 --port 8000`
+- [x] Gateway running: `uv run uvicorn x402_biz.main:app --host 0.0.0.0 --port 8000`
 - [x] Optional seller: `X402_PUBLIC_BASE_URL`, `X402_SELLER_*_PAY_TO`
 - [x] Run: `uv run python scripts/e2e_testnet.py --network base-sepolia`
 - [x] Task status `completed`, lifecycle events present, receipt JSON saved
